@@ -47,17 +47,19 @@ Custom domain optional.
 
 ## Project hierarchy
 
-### Featured (4 projects) — full cards, 2-column grid, click to expand
+### Featured (4 projects): full cards, 2-column grid, click to expand
 | Project | Type |
 |---------|------|
+| Review Insights | AI-Powered Data Product |
 | Fabric NPS Rolling Pipeline | Data Engineering |
 | CX Interview Ingestion Pipeline | Data Engineering |
 | CX Data Analyst Challenge | End-to-End Analytics |
-| Sales vs Targets Dashboard | Power BI — ETL + Dashboard |
 
-### Secondary (5 projects) — compact horizontal list, click to expand one-liner
+### Secondary (7 projects): compact horizontal list, click to expand one-liner
 | Project | Type |
 |---------|------|
+| Sales vs Targets Dashboard | Power BI — ETL + Dashboard |
+| CS50 AI with Python | AI & Machine Learning |
 | Sales Analysis Dashboard | Power BI — Commercial Analytics |
 | Website Performance Dashboard | Power BI — Marketing Analytics |
 | E-Commerce Sales Analysis | Exploratory Data Analysis |
