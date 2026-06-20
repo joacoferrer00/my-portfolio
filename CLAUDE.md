@@ -3,17 +3,20 @@
 ## Project
 Personal portfolio website for Joaquín Ferrer. Static site, no backend. Single scrollable page.
 
+## Cross-repo positioning source
+The professional positioning shown on this site is **consumed**, not defined here. The source of truth lives in the sibling repo `career-os` (`personal/career-os`): `career-os/CLAUDE.md` and `career-os/cv/professional_summary.md` define who Joaquín is professionally (Analytics Engineer that builds data + AI systems, the real stack tiers, the three operating CV profiles AE / BI / DA+, experience, target roles). When this site's positioning, stack, or role framing changes, reconcile against `career-os` first. This repo (`my_portfolio`) is the public, consumer side; `career-os` is private and authoritative.
+
 ## Owner
 - **Name:** Joaquín Ferrer
-- **Role:** Industrial Engineer → BI Consultant → transitioning to Analytics Engineer
-- **Stack:** Python, SQL, Apache Spark, Power Query, Power BI, Microsoft Fabric
+- **Role:** Analytics Engineer that builds data + AI systems. Industrial Engineering background, currently BI Consultant at BiMetriks (remote, international clients). The framing is that he IS an Analytics Engineer, not "transitioning" to one.
+- **Stack:** Microsoft Fabric, PySpark, Delta Lake, Medallion architecture, Power BI (DAX, semantic models, Direct Lake), Python, SQL, REST APIs, LLM integration (Gemini, Claude), Streamlit, Pydantic, OAuth2 / Microsoft Graph API
 - **GitHub:** joacoferrer00
 
 ## Tech Stack
 - **Framework:** React (via Vite)
 - **Styling:** Tailwind CSS
 - **Build tool:** Vite
-- **Deployment target:** Vercel or Netlify (not yet deployed)
+- **Deployment:** Vercel, live. Auto-deploys on every push to `master`.
 
 ## Current State
 All phases complete. Site is live at https://joaquin-ferrer-portfolio.vercel.app
@@ -30,17 +33,20 @@ Deployed on Vercel — auto-deploys on every push to master.
 - **Aesthetic:** Clean, professional, minimal. No gradients, no loud effects.
 
 ## Professional Positioning
-Positioned as an **Analytics Engineer**, not a generic data analyst.
+Positioned as an **Analytics Engineer that builds data + AI systems**, not a generic data analyst, not an ML Engineer. Claude-Code-native builder: ships production systems end-to-end.
 
-**Key message:** "I build systems that make data useful, scalable, and automated."
+**Key message:** "I build systems that make data useful, scalable, and automated: data engineering, BI, and LLM integration end-to-end."
 
 **Core differentiators:**
-- Automation focus: reducing manual work, building repeatable systems
-- End-to-end thinking: ingestion → transformation → visualization
+- Automation focus: reducing manual work, building repeatable production systems
+- End-to-end thinking: ingestion → transformation → visualization, plus AI/LLM integration into analytics workflows
+- AI-systems dimension: LLM integration (Gemini, Claude) in production pipelines, not toy demos
 - Business value: technical solutions tied to measurable outcomes
-- Modern data stack: SQL, Python, Power BI, Microsoft Fabric, Spark
+- Modern data stack: Microsoft Fabric, PySpark, Delta Lake, Medallion architecture, Power BI, Python, SQL
 
-**Target roles:** Analytics Engineer, BI Engineer (technical), data roles with engineering + business mix
+**Target roles:** Analytics Engineer (with AI), Data Engineer, BI Engineer (technical), modern-data-stack platform roles with engineering + business mix. Remote contractor, Europe-focused, targeting mid-2026.
+
+For the full positioning, the three operating CV profiles (AE / BI / DA+), real stack tiers, and target-role detail, the source of truth is the `career-os` repo (see cross-link below). Do not redefine positioning here; mirror it from there.
 
 ## Tone & Writing Rules
 - Professional, direct, confident — no buzzwords
@@ -91,7 +97,7 @@ src/
     Skills.jsx
     Contact.jsx
   data/
-    projects.js      ← 9 projects, source of truth for UI
+    projects.js      ← 11 projects, source of truth for UI
     skills.js        ← skill groups, ordered by Analytics Engineer priority
   assets/
     cv.png           ← profile photo (used in Hero, circular)
