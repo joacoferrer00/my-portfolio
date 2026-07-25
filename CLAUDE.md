@@ -1,4 +1,4 @@
-# CLAUDE.md — Portfolio Project Context
+# CLAUDE.md: Portfolio Project Context
 
 ## Project
 Personal portfolio website for Joaquín Ferrer. Static site, no backend. Single scrollable page.
@@ -20,7 +20,7 @@ The professional positioning shown on this site is **consumed**, not defined her
 
 ## Current State
 All phases complete. Site is live at https://joaquin-ferrer-portfolio.vercel.app
-Deployed on Vercel — auto-deploys on every push to master.
+Deployed on Vercel, auto-deploys on every push to master.
 
 ## Visual Rules
 - **Theme:** Dark background always. No light mode. Ever.
@@ -49,20 +49,20 @@ Positioned as an **Analytics Engineer that builds data + AI systems**, not a gen
 For the full positioning, the three operating CV profiles (AE / BI / DA+), real stack tiers, and target-role detail, the source of truth is the `career-os` repo (see cross-link below). Do not redefine positioning here; mirror it from there.
 
 ## Tone & Writing Rules
-- Professional, direct, confident — no buzzwords
+- Professional, direct, confident, no buzzwords
 - Never use "passionate about data" or similar generic phrases
 - Do not overuse "AI" as a buzzword
-- Every tool mentioned must have context — no bare lists
+- Every tool mentioned must have context, no bare lists
 
 ## Site Sections (in order)
-1. **Hero** — Name, title, tagline, profile photo, CTA buttons, social links
-2. **About** — Bio + "How I think" principles (merged into one section)
-3. **Projects** — Two tiers: featured full cards (2-col) + secondary compact list
-4. **Skills** — Grouped: Data Engineering → SQL → Python → BI → Tools
-5. **Contact** — Link cards (LinkedIn, GitHub, Kaggle, Email)
+1. **Hero**: Name, title, tagline, profile photo, CTA buttons, social links
+2. **About**: Bio + "How I think" principles (merged into one section)
+3. **Projects**: Two tiers: featured full cards (2-col) + secondary compact list
+4. **Skills**: Grouped: Data Engineering → SQL → Python → BI → Tools
+5. **Contact**: Link cards (LinkedIn, GitHub, Kaggle, Email)
 
 ## Key Interactions (already built)
-- Clicking a project card toggles expand/collapse — only one open at a time
+- Clicking a project card toggles expand/collapse, only one open at a time
 - Expanded detail panel: green background, crack animation from center
 - Navbar links highlight green for active section; "Joaquín Ferrer" scrolls to hero
 - Smooth scroll: custom RAF easing, 700ms
@@ -73,12 +73,12 @@ For the full positioning, the three operating CV profiles (AE / BI / DA+), real 
 - **LinkedIn:** https://linkedin.com/in/joaquínferrer
 
 ## Content Source
-Content lives in `/content` — read these before modifying any UI:
+Content lives in `/content`: read these before modifying any UI:
 - `content/about.md`
 - `content/skills.md`
 - `content/projects/*.md`
 
-Note: actual rendered content lives in `src/data/projects.js` and `src/data/skills.js` — the markdown files are the source of truth but the JS data files are what the UI reads.
+Note: actual rendered content lives in `src/data/projects.js` and `src/data/skills.js`: the markdown files are the source of truth but the JS data files are what the UI reads.
 
 ## Commit Rules
 - **NEVER add Claude as co-author in commits.** No `Co-Authored-By` lines. Ever.
