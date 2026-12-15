@@ -8,7 +8,7 @@ The professional positioning shown on this site is **consumed**, not defined her
 
 ## Owner
 - **Name:** Joaquín Ferrer
-- **Role:** Analytics Engineer that builds data + AI systems. Industrial Engineering background, currently BI Consultant at BiMetriks (remote, international clients). The framing is that he IS an Analytics Engineer, not "transitioning" to one.
+- **Role:** Analytics Engineer that builds data + AI systems. Industrial Engineering background, currently Analytics Engineer, Data + AI at BiMetriks (remote, client ROAR: LLM classification and data platform for automotive OEMs) and co-founder of Mesura. The framing is that he IS an Analytics Engineer, not "transitioning" to one.
 - **Stack:** Microsoft Fabric, PySpark, Delta Lake, Medallion architecture, Power BI (DAX, semantic models, Direct Lake), Python, SQL, REST APIs, LLM integration (Gemini, Claude), Streamlit, Pydantic, OAuth2 / Microsoft Graph API
 - **GitHub:** joacoferrer00
 
