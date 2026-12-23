@@ -1,0 +1,41 @@
+@import '@fontsource-variable/schibsted-grotesk';
+
+:root {
+  --bg: #0f0b09;
+  --surface: #1a1411;
+  --line: #3a2c25;
+  --text: #f4eee6;
+  --text-2: #b9aca2;
+  --accent: #f2743e;
+  --accent-fill: #b8401c;
+  --metal: #9aa3ae;
+  --wrap: 1120px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-weight: 600; line-height: 1.12; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-color: var(--accent); }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.wrap { max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
+.muted { color: var(--text-2); }
+.btn {
+  display: inline-block; padding: 0.7rem 1.2rem; border-radius: 6px;
+  border: 1px solid var(--line); text-decoration: none; font-weight: 500;
+}
+.btn:hover { border-color: var(--accent); color: var(--text); }
+.btn.primary { background: var(--accent-fill); border-color: var(--accent-fill); }
+.btn.primary:hover { background: #a03616; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--surface); padding: 0.5rem 1rem; z-index: 20; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
