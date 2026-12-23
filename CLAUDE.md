@@ -11,7 +11,6 @@ https://mesura.consulting, so nothing here sells consulting.
 - `src/content/work/*.md`: one file per case study. Schema in `src/content.config.ts`. `featured` puts it at the
   top of the home page, `order` sorts, `confidential` prints the client-work note.
 - `src/pages/index.astro`: hero, work, about. `src/site.ts`: links and meta.
-- `src/components/Flow.astro`: the pipeline line. Grey is what existed before the project, orange is what was built.
 - Positioning and verified facts are defined in the private sibling repo `career-os`
   (`cv/professional_summary.md`). This repo consumes them: change them there first.
 
@@ -23,7 +22,12 @@ https://mesura.consulting, so nothing here sells consulting.
   and keep the Limits section. If it has no source in `career-os`, leave it out.
 - No signal of a job search (availability, "open to", rates).
 - No em-dashes. No "not X, but Y" constructions. No bare lists of tools without context.
-- Dark theme only. Palette in `src/styles/global.css`: warm black, bone, one orange accent, metal grey.
+
+## Design
+
+The 2026-12-23 visual design was rejected by the owner (flat, unreadable, no point of view) and is not a reference.
+Keep the content in `src/content/work/` and the facts in `src/pages/index.astro`; layout, components, palette, type and
+stack are all open. The bar: memorable at first sight, readable without effort, fast on a phone.
 
 ## Deterministic Checks
 
