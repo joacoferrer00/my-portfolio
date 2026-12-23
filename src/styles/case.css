@@ -38,13 +38,19 @@
 .case-numbers { padding-block: var(--s-6) var(--s-7); }
 .case-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) clamp(32px, 5vw, 80px); }
 .case-metrics-one { grid-template-columns: 1fr; }
-.case-metrics dt { font: 700 clamp(48px, 6.4vw, 100px) / 0.95 var(--serif); letter-spacing: -0.035em; white-space: nowrap; }
+.case-metrics dt { font: 700 clamp(48px, 6.4vw, 92px) / 0.95 var(--serif); letter-spacing: -0.035em; white-space: nowrap; }
 .case-metrics dd { margin-top: var(--s-3); font-size: clamp(18px, 1.4vw, 20px); line-height: 1.38; max-width: 22em; }
 .case-metrics > div { border-top: 1.5px solid var(--fg); padding-top: var(--s-4); }
 .case-metrics-one > div { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-6); }
 .case-metrics-one dt { font-size: clamp(48px, 10vw, 150px); }
 .field-ink .case-metrics dt { color: var(--yellow); }
 .case-facts .case-metrics { margin-top: var(--s-7); }
+/* compact: the page has a figure that prints these at poster size, so here they are one ruled line */
+.case-numbers-compact { padding-block: var(--s-5) var(--s-6); }
+.case-metrics.case-metrics-compact dt { font-size: clamp(30px, 3.3vw, 48px); line-height: 1; letter-spacing: -0.025em; }
+.case-metrics.case-metrics-compact dd { margin-top: var(--s-2); }
+.case-metrics.case-metrics-compact > div { padding-top: var(--s-3); }
+.case-facts .case-metrics-compact { margin-top: var(--s-6); }
 
 /* ---------- facts ---------- */
 .case-facts { padding-block: var(--s-7); }
@@ -54,12 +60,14 @@
 .case-is-split .case-role > div + div { margin-top: 0; }
 .case-role dd { margin-top: var(--s-3); font-size: clamp(21px, 1.95vw, 28px); line-height: 1.32; max-width: 28em; text-wrap: pretty; }
 .case-role > div + div { margin-top: var(--s-5); }
+.case-role .case-role-share { margin-top: var(--s-2); font-size: var(--fs-small); line-height: 1.4; font-style: italic; }
 .case-role-others dd { font-size: 19px; line-height: 1.45; max-width: 34em; }
 .case-ledger .ruled th { width: 9.6em; white-space: nowrap; vertical-align: top; padding-top: 15px; }
 .case-ledger .ruled td { padding-block: 10px; line-height: 1.38; }
 .case-client { margin-top: var(--s-4); }
 .case-client .label { margin-right: 0.4em; }
 
+/* a role of one word ("Solo") is set as a figure */
 .case-role .case-role-short { font-size: clamp(48px, 6.4vw, 100px); font-weight: 700; line-height: 0.95; letter-spacing: -0.035em; }
 
 /* ---------- flow ---------- */
@@ -69,6 +77,8 @@
 .case-run { position: relative; }
 .case-step { position: relative; }
 .case-step-n { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
+.case-step-t { overflow-wrap: break-word; }
+.case-step-note { display: block; margin-top: 8px; font: 400 var(--fs-label) / 1.35 var(--mono); letter-spacing: 0.02em; text-transform: none; }
 .case-run-built { background: var(--paper); color: var(--ink); --rule: var(--rule-ink); --plate-bg: var(--ink); --plate-fg: var(--yellow); }
 .case-run-built .case-step-t { font-weight: 700; letter-spacing: -0.01em; }
 .case-run-existing .case-step-t { font-family: var(--raw-50); color: var(--unread); }
@@ -77,27 +87,40 @@
 
 @media (min-width: 900px) {
   .case-metrics-one > div { flex-wrap: nowrap; }
+}
+/* six columns need 1240px: below that the longest word of a step ("recommendations") would not keep 16px to its rule */
+@media (min-width: 1240px) {
   .case-flow-strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-block: 1px solid var(--rule); margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
   .case-flow-strip .case-run { grid-column: span var(--k); padding-block: var(--s-5) var(--s-6); }
   .case-flow-strip .case-run-built { margin-block: -20px; padding-block: calc(var(--s-5) + 20px) calc(var(--s-6) + 20px); }
   .case-flow-strip .case-run > ol { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); margin-top: var(--s-6); }
   .case-flow-strip .case-run-tag { padding-left: 18px; }
-  .case-flow-strip .case-step { padding: 0 14px 0 18px; border-left: 1px solid var(--rule); min-height: 150px; }
+  .case-flow-strip .case-step { padding: 0 16px 0 18px; border-left: 1px solid var(--rule); min-height: 150px; }
   .case-flow-strip .case-run-existing .case-step, .case-flow-strip .case-run-built .case-step:first-child { border-left-color: transparent; }
-  .case-flow-strip .case-step-t { display: block; margin-top: var(--s-4); font-size: clamp(19px, 1.75vw, 25px); line-height: 1.16; }
+  .case-flow-strip .case-step-t { display: block; margin-top: var(--s-4); font-size: clamp(18px, 1.4vw, 22px); line-height: 1.18; }
   .case-flow-strip .case-run-existing:first-child .case-run-tag, .case-flow-strip .case-run-existing:first-child .case-step { padding-left: 0; }
+  /* lead: the flow is the opening figure, so the step number is the picture */
+  .case-pipe-lead { padding-block: var(--s-6) var(--s-8); }
+  .case-flow-lead .case-step { min-height: 190px; }
+  .case-flow-lead .case-step-n { display: block; font: 700 clamp(52px, 5vw, 76px) / 0.9 var(--serif); letter-spacing: -0.04em; }
+  .case-flow-lead .case-run-existing .case-step-n { font-family: var(--raw-50); font-weight: 400; color: var(--unread); }
+  .field-ink .case-flow-lead .case-run-existing .case-step-n { color: #b9ae86; }
+  .case-flow-lead .case-run > ol { margin-top: var(--s-5); }
 }
 /* the vertical ledger */
 .case-flow-ledger .case-run { padding: var(--s-4) var(--s-4) var(--s-2); }
 .case-flow-ledger .case-step { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--rule); }
 .case-flow-ledger ol { margin-top: var(--s-3); }
 .case-flow-ledger .case-step-t { font-size: 20px; line-height: 1.2; }
-@media (max-width: 899px) {
+@media (max-width: 1239px) {
   .case-flow-strip .case-run { padding: var(--s-4) 0 var(--s-2); }
   .case-flow-strip .case-run-built { margin-inline: calc(var(--pad) * -1 + 8px); padding-inline: calc(var(--pad) - 8px); }
   .case-flow-strip .case-run > ol { margin-top: var(--s-3); }
   .case-flow-strip .case-step { display: grid; grid-template-columns: 38px 1fr; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--rule); }
   .case-flow-strip .case-step-t { font-size: 22px; line-height: 1.18; }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .case-flow-strip { max-width: 760px; }
 }
 
 /* ---------- comparison ---------- */
@@ -121,24 +144,56 @@
 .case .prose li { padding: 15px 0 16px; border-top: 1px solid var(--rule); margin: 0; }
 .case .prose li:last-child { border-bottom: 1px solid var(--rule); }
 .case-read { padding-block: var(--s-8); }
-.case-sec + .case-sec { margin-top: var(--s-7); }
+.case-secs, .case-beside, .case-beside-text { display: flex; flex-direction: column; gap: var(--s-7); }
 .case-sec h2 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.06; }
 .case-sec .prose { margin-top: var(--s-4); }
-@media (min-width: 900px) {
-  /* heads hang in the margin, the text keeps its measure */
-  .case-read:not(.case-read-aside) .case-sec, .case-honest .case-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 clamp(32px, 4vw, 64px); }
-  .case-read:not(.case-read-aside) .case-sec .prose, .case-honest .case-sec .prose { margin-top: 0; }
-  .case-read:not(.case-read-aside) .case-sec h2 { max-width: 9em; }
-  .case-read-aside .wrap { display: grid; grid-template-columns: minmax(0, 33em) minmax(300px, 420px); justify-content: space-between; gap: 0 56px; align-items: start; }
-  .case-aside { position: sticky; top: 24px; }
-}
+.case-pull { display: none; }
 .case-aside { padding: var(--s-5) var(--s-4) var(--s-4); }
 .case-aside > h2 { margin-bottom: var(--s-3); }
+@media (min-width: 900px) {
+  /* one grid for the band: the text keeps its measure, and the margin beside it carries the flow, then one figure
+     per section. Each section is a row, so a figure sits next to the sentence it comes from. */
+  .case-secs { display: grid; grid-template-columns: minmax(0, 33em) minmax(280px, 420px); justify-content: space-between; gap: var(--s-7) 56px; }
+  .case-sec, .case-beside { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: start; }
+  .case-sec > h2, .case-sec > .prose, .case-beside-text { grid-column: 1; }
+  .case-sec > .case-pull { grid-column: 2; grid-row: 1 / span 2; }
+  .case-beside-text .case-sec { display: block; }
+  .case-aside { grid-column: 2; align-self: start; }
+  .case-pull { display: block; align-self: start; border-top: 1.5px solid var(--fg); padding-top: var(--s-3); max-width: 420px; }
+  .case-pull-center { align-self: center; }
+  .case-pull-end { align-self: end; }
+  .case-pull b { display: block; font: 700 clamp(40px, 4.3vw, 62px) / 0.95 var(--serif); letter-spacing: -0.035em; text-wrap: balance; }
+  .case-pull span { display: block; margin-top: var(--s-3); font-size: var(--fs-small); line-height: 1.4; max-width: 21em; }
+}
+@media (min-width: 1340px) {
+  /* no flow in the margin: heads hang on the left, the text in the middle, the figure on the right */
+  .case-read-hang .case-secs { grid-template-columns: minmax(0, 0.72fr) minmax(0, 33em) minmax(0, 1fr); justify-content: normal; gap: var(--s-7) clamp(32px, 4vw, 64px); }
+  .case-read-hang .case-sec > h2 { grid-column: 1; max-width: 9em; }
+  .case-read-hang .case-sec > .prose { grid-column: 2; margin-top: 0; }
+  .case-read-hang .case-sec > .case-pull { grid-column: 3; grid-row: 1; }
+}
 
-/* what it cannot do, at a larger size than what it can */
+/* ---------- closing sections ---------- what it cannot do, at a larger size than what it can */
 .case-honest { padding-block: var(--s-7); }
-.case-honest h2 { font-size: clamp(38px, 5.2vw, 78px); line-height: 0.96; letter-spacing: -0.03em; }
-.case-honest .prose { font-size: clamp(19px, 1.65vw, 23px); line-height: 1.46; max-width: 31em; }
+.case-hon + .case-hon { margin-top: var(--s-7); }
+.case-hon h2 { font-size: clamp(38px, 5.2vw, 78px); line-height: 0.96; letter-spacing: -0.03em; }
+.case-hon .prose { margin-top: var(--s-4); font-size: clamp(19px, 1.65vw, 23px); line-height: 1.46; max-width: 31em; }
+@media (min-width: 900px) {
+  /* limits: the word on the left, the sentence on the right */
+  .case-honest-limits .case-hon, .case-honest-open .case-hon { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 clamp(32px, 4vw, 64px); }
+  .case-honest-limits .case-hon .prose, .case-honest-open .case-hon .prose { margin-top: 0; }
+  /* worse: the heading over the full width, and each thing that got worse in its own column */
+  .case-honest-worse .case-hon .prose { margin-top: var(--s-6); max-width: none; }
+  .case-honest-worse .case-hon .prose > p { max-width: 30em; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.36; }
+  .case-honest-worse .case-hon .prose ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 4vw, 64px); }
+  .case-honest-worse .case-hon .prose li, .case-honest-worse .case-hon .prose li:last-child { border-bottom: 0; border-top: 1.5px solid var(--fg); padding-top: var(--s-4); }
+}
+/* worse: on ink, the heading in yellow */
+.case-honest-worse { padding-block: var(--s-7) var(--s-8); }
+.case-honest-worse .case-hon h2 { color: var(--yellow); }
+/* open: on paper under a red rule, the mark of a gap */
+.case-honest-open { padding-top: 0; padding-bottom: var(--s-8); }
+.case-honest-open .wrap { border-top: 8px solid var(--red); padding-top: var(--s-6); }
 
 /* ---------- buttons ---------- */
 .case-links { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); }
@@ -146,22 +201,23 @@
 .case-links a:hover, .case-links a:focus-visible, .case-btn:hover, .case-btn:focus-visible { background: transparent; color: var(--fg); }
 
 /* ---------- next ---------- the next case is still unread; pointing at it resolves the type */
-.case-next { padding-block: var(--s-7); }
+.case-next { padding-block: var(--s-7) var(--s-8); }
 .case-next-a { display: block; margin-top: var(--s-4); text-decoration: none; font: 400 var(--c-h1) / 1 var(--raw-50); letter-spacing: -0.02em; max-width: 13em; min-height: 48px; text-wrap: balance; }
 .case-next-a:hover, .case-next-a:focus-visible { font-family: var(--serif); }
 .case-next-sum { margin-top: var(--s-4); max-width: 32em; }
 .case-next .case-btn { margin-top: var(--s-6); }
+/* on a case the next title is the last big thing: the address in the footer steps down to a heading */
+body:has(.case) .site-foot .sf-mail { font-size: clamp(27px, 3.4vw, 50px); letter-spacing: -0.02em; }
+body:has(.case) .site-foot .sf-links { margin-top: var(--s-5); }
 
 /* ---------- tablet and phone ---------- */
 @media (max-width: 899px) {
   .case-head-split .wrap, .case-facts .wrap, .case-is-split .case-facts .case-role { grid-template-columns: minmax(0, 1fr); }
   .case-facts .case-role + .case-ledger { margin-top: var(--s-6); }
   .case-read-aside { padding-top: 0; }
-  .case-read-aside .wrap { display: flex; flex-direction: column; }
-  .case-aside { order: -1; margin: 0 calc(var(--pad) * -1) var(--s-7); padding-inline: var(--pad); }
+  .case-aside { order: -1; margin: 0 calc(var(--pad) * -1); padding-inline: var(--pad); }
   .case-aside .case-run-existing { padding-inline: 0; }
   .case-aside .case-run-built { margin-inline: calc(var(--pad) * -1 + 8px); padding-inline: calc(var(--pad) - 8px); }
-  .case-honest .case-sec .prose { margin-top: var(--s-4); }
 }
 @media (max-width: 599px) {
   .case-head { padding-top: var(--s-5); }
@@ -170,6 +226,7 @@
   .case-wall p { font-size: 25px; line-height: 44px; height: 44px; }
   .case-head-wall .case-title { width: auto; margin-right: 8px; padding: var(--s-5) var(--s-4) var(--s-6) var(--pad); }
   .case-metrics { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .case-metrics-compact { gap: var(--s-4); }
   .case-role-others dd { font-size: 17px; }
   .case-ledger .ruled th { display: block; width: auto; height: auto; padding: 0 0 2px; }
   .case-ledger .ruled td { padding-block: 0; }
@@ -184,8 +241,8 @@
 
 /* the built slip is laid down as the strip scrolls in */
 @supports (animation-timeline: view()) {
-  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-    .case-flow-strip .case-run-built { animation: case-lay linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  @media (min-width: 1240px) and (prefers-reduced-motion: no-preference) {
+    .case-flow-strip:not(.case-flow-lead) .case-run-built { animation: case-lay linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
     @keyframes case-lay { from { transform: translateY(44px) rotate(-0.7deg); } to { transform: none; } }
   }
 }

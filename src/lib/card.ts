@@ -7,7 +7,7 @@ import { COLORS } from './optics'
 export const CARD_HALF = 0.68
 
 /** Redaction from its most degraded grade to the plain cut: the record comes into focus by changing font, not by blurring */
-export const GRADES = ['"Redaction 100"', '"Redaction 70"', '"Redaction 50"', '"Redaction 35"', '"Redaction 20"', 'Redaction']
+export const GRADES = ['"Redaction 100"', '"Redaction 70"', '"Redaction 50"', '"Redaction 35"', '"Redaction 20"', '"Redaction One", Redaction']
 const MONO = '"Commit Mono", ui-monospace, Consolas, monospace'
 
 export interface CardState {
@@ -312,6 +312,8 @@ export function rasteriseWall(wall: HTMLElement, head: HTMLElement, scale: numbe
     ctx.save(); ctx.beginPath(); ctx.rect(rr.left, rr.top, rr.width, rr.height); ctx.clip()
     texts(raw, '#ff0000')
     ctx.restore()
+    // a line of the next batch is raw for good: no rule under it
+    if (row.classList.contains('next') && !row.classList.contains('is-clean')) continue
     ctx.fillStyle = '#008000'
     ctx.fillRect(rr.left, rr.bottom - 1, rr.width, 1)
     for (const el of row.querySelectorAll<HTMLElement>('.clean > span')) {

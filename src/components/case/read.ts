@@ -1,5 +1,6 @@
 // How a case page is derived from its data: header arrangement, whose work is whose, and the body cut into sections.
 import type { Work } from '../../lib/work'
+import { pullOf, pullTitles, type Pull } from './display'
 
 export type Head = 'wall' | 'poster' | 'split' | 'resolve' | 'open'
 
@@ -13,29 +14,62 @@ export function headOf({ data: d }: Work): Head {
   return odd ? 'split' : 'resolve'
 }
 
-/** The role, cut at sentence ends: what he did, and what was somebody else's. The words are untouched. */
-export function roleOf(role: string) {
-  const all = role.split(/(?<=\.)\s+(?=[A-Z])/)
+/** The role, cut at sentence ends: what he built, the share of commits or code as a side note, and what was
+    somebody else's. The words are untouched. When the role only gives a share, the lead is the list of bold items
+    under "What I built" in the same file. */
+export function roleOf(entry: Work) {
+  const all = entry.data.role.split(/(?<=\.)\s+(?=[A-Z])/)
   const others = (s: string) => !/^I /.test(s) && /teammate|partner|already existed/i.test(s)
-  return { mine: all.filter((s) => !others(s)).join(' '), others: all.filter(others).join(' ') }
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+  const lead: string[] = []
+  let share = ''
+  let title = ''
+  for (const s of all.filter((x) => !others(x))) {
+    if (!/of the (commits|code)/.test(s)) { lead.push(s); continue }
+    const built = s.match(/^(I .+?): (.+)$/) // "I built x, y and z: about 86% of the code."
+    if (built) { lead.push(`${built[1]}.`); share = cap(built[2]) } else { share = s; title = s }
+  }
+  if (!lead.length && title) {
+    const made = (entry.body ?? '').replace(/\r/g, '').match(/^## What I built\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1].match(/\*\*(.+?)\*\*/g)
+    if (made?.length) lead.push(`I built ${sentence(made.map((m) => m.replace(/\*\*/g, '').replace(/\.$/, '')).map((m) => m[0].toLowerCase() + m.slice(1)))}.`)
+    else { const [who, part] = title.split(/, with /); lead.push(`${who}.`); share = cap(part) }
+  }
+  return { mine: lead.join(' '), share, others: all.filter(others).join(' ') }
 }
 
 /** "Python, dbt and SQL" */
 export const sentence = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
 
-const HONEST = /^(limits|trade-offs|what i would change|what stayed open|what got worse|what went wrong)$/i
-export interface Section { title: string; html: string; honest: boolean }
+/** How a section closes the page. limits: what it cannot do (yellow). worse: what broke or regressed (ink).
+    open: what is still unsolved (paper, red rule). A new heading of that kind must be added here. */
+export type Kind = 'read' | 'limits' | 'worse' | 'open'
+const KINDS: [Kind, RegExp][] = [
+  ['limits', /^(limits|trade-offs)$/i],
+  ['worse', /^(what got worse|what went wrong)$/i],
+  ['open', /^(what stayed open|what i would change)$/i],
+]
+export interface Section { title: string; html: string; text: string; kind: Kind; pull?: Pull }
 
 /** The rendered body, one section per h2. Nothing may sit before the first h2: it would be dropped, so it throws. */
 export function sectionsOf(entry: Work): Section[] {
   const html = entry.rendered?.html ?? ''
   const [before, ...parts] = html.split(/<h2[^>]*>/)
   if (before.trim() || !parts.length) throw new Error(`${entry.id}: the body must start with a "## " heading`)
-  return parts.map((p) => {
-    const [title, ...rest] = p.split('</h2>')
-    return { title: title.trim(), html: rest.join('</h2>'), honest: HONEST.test(title.trim()) }
+  const out = parts.map((p) => {
+    const [head, ...rest] = p.split('</h2>')
+    const title = head.trim()
+    const body = rest.join('</h2>')
+    const text = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    return { title, html: body, text, kind: KINDS.find(([, re]) => re.test(title))?.[0] ?? 'read', pull: pullOf(entry, title, text) }
   })
+  for (const t of pullTitles(entry.id)) if (!out.some((s) => s.title === t)) throw new Error(`${entry.id}: no section "${t}" for its margin figure`)
+  return out
 }
+
+/** Where the flow goes. A case with a figure keeps it in the margin of the text. The rest take turns, so three
+    cases opened in a row put it in three places: under the title, between the facts and the text, in the margin. */
+export type FlowPlace = 'lead' | 'strip' | 'margin'
+export const flowOf = (entry: Work, hasPiece: boolean): FlowPlace => (hasPiece ? 'margin' : (['strip', 'margin', 'lead'] as const)[entry.data.order % 3])
 
 const plain = (entry: Work) => (entry.body ?? '').replace(/\r/g, '').replace(/^## .*$/gm, '').replace(/[*#]/g, '').replace(/^- /gm, '').split(/\n+/).filter(Boolean)
 

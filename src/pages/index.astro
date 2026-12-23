@@ -3,6 +3,8 @@ import { getImage } from 'astro:assets'
 import site from '../../content/site.json'
 import { batch, rawLine, statusLabel, tally } from '../data/records'
 import { OPEN_ROW } from '../lib/optics'
+import { allWork } from '../lib/work'
+import { indexLine } from '../components/home/index-lines'
 import Base from '../layouts/Base.astro'
 import SiteNav from '../components/SiteNav.astro'
 import WorkIndex from '../components/home/WorkIndex.astro'
@@ -43,7 +45,12 @@ const tallWebp = await getImage({ src: posterTall, format: 'webp', width: 942, q
 const counts = { ok: 0, ne: 0 }
 batch.slice(0, OPEN_ROW + 1).forEach((r) => (r.status === 'ne' ? counts.ne++ : counts.ok++))
 const pad = (n: number) => String(n).padStart(2, '0')
-const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} flagged and kept, ${tally.retried} on the second try. None dropped.`
+const sum = `${tally.total} in. ${tally.labelled} labelled (${tally.retried} on the second try), ${tally.flagged} flagged and kept. None dropped.`
+// The tail of the wall: the next export, waiting. One raw line per case, the problem as it arrived. It is the same
+// text the work index prints as a caption, so here it is texture, and it hands the page over to the index.
+const next = (await allWork()).map((w) => ({ no: String(w.data.order).padStart(4, '0'), problem: indexLine(w).problem }))
+const nextLine = (i: number) =>
+  [0, 1, 2].map((k) => next[(i + k) % next.length]).map((n) => `${n.no};en;"${n.problem.replace(/"/g, '""')}";NULL;;`).join('\\r\\n')
 ---
 {/* The hero carries the nav itself (SiteNav with the hero's .top class), so Base does not print one. */}
 <Base nav={false}>
@@ -69,6 +76,14 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
           <span class="raw"></span>
           <span class="clean"><span class="st sum"><b>End</b></span><span class="tl">{sum}</span><span class="tl-s">{tally.total} of {tally.total} read</span></span>
         </div>
+        {/* after the batch: the next one, unread. These are the eleven problems of the work index, as raw lines. */}
+        <div class="row next is-clean">
+          <span class="raw"></span>
+          <span class="clean"><span class="st"><b>Next</b></span><span class="nx">{next.length} problems, as they arrived<span class="nx-l">. Read into records below</span></span></span>
+        </div>
+        {next.map((_, i) => (
+          <div class="row next"><span class="raw" style="--shift:0">{nextLine(i)}</span></div>
+        ))}
       </div>
 
       <div class="stage" id="stage">
@@ -80,8 +95,9 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
           <h1>{site.hero.headline}</h1>
           <p class="lead">{site.hero.lead}</p>
           <dl class="proof">
-            <div><dt>{apiMetric.value}</dt><dd>{sentence(apiMetric.label)}. <span class="px">Each item comes back as ok, not eligible or failed.</span></dd></div>
-            <div><dt>{f1Metric.value}</dt><dd>{sentence(f1Metric.label)}. <span class="px">{f1Systems.before} to {f1Systems.after}, reference labels from a second LLM acting as judge.</span></dd></div>
+            {/* two systems, two kinds of number: each caption opens with the system and says what the figure counts */}
+            <div><dt>{apiMetric.value}</dt><dd><b>Classification API.</b> {sentence(apiMetric.label)}: no valid answer. Label quality is not evaluated yet.</dd></div>
+            <div><dt>{f1Metric.value}</dt><dd><b>Earlier classifier.</b> {sentence(f1Metric.label)}. {f1Systems.before} to {f1Systems.after}, reference labels from an LLM judge.</dd></div>
           </dl>
         </div>
 
@@ -122,32 +138,44 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
 
   <script>
     // The page is complete without this: the stone is a still, the wall is typeset and the sentence is on screen.
-    // The live stone is an upgrade, fetched after load on idle, or sooner if the visitor reaches for it.
-    const lens = document.getElementById('lens')!
+    // The live stone is an upgrade. With a mouse on a wide screen it is fetched on idle after load. A phone, a tablet
+    // or a narrow window waits for the first touch, scroll or key, so three.js and the shader compile stay out of the
+    // load. ?boot forces the idle path (the still is captured that way), ?poster keeps the still.
+    const root = document.documentElement
     const q = new URLSearchParams(location.search)
     const conn = (navigator as any).connection
-    const skip = () =>
+    const still =
       q.has('poster') || matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData || /2g/.test(conn?.effectiveType ?? '') ||
       !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !q.has('soft') })
+    const patient = !q.has('boot') && matchMedia('(pointer: coarse), (max-width: 899px)').matches
+    const wake = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll']
     let started = false
     const boot = async () => {
       if (started) return
       started = true
       wake.forEach((e) => removeEventListener(e, boot))
-      if (skip()) return void (document.documentElement.dataset.stone = 'still')
       try {
         const { mount } = await import('../lib/stone')
         await mount()
-        document.documentElement.dataset.stone = 'live'
+        root.dataset.stone = 'live'
       } catch (e) {
-        document.documentElement.dataset.stone = 'still'
+        // back to the still: the hero gives its scroll length back, and the page keeps its place below it
+        const hero = document.getElementById('hero')!
+        const before = hero.offsetHeight
+        root.dataset.stone = 'still'
+        if (scrollY > 0) scrollBy({ top: hero.offsetHeight - before, behavior: 'instant' })
         console.warn('reading stone stays a still', e)
       }
     }
-    const wake = ['pointerdown', 'keydown', 'touchstart', 'wheel']
-    wake.forEach((e) => addEventListener(e, boot, { passive: true, once: true }))
-    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 2500 }) : setTimeout(boot, 400))
-    document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
-    void lens
+    if (still) root.dataset.stone = 'still'
+    else {
+      // armed: the hero takes its full scroll length now, so nothing moves when the stone goes live
+      root.dataset.stone = 'armed'
+      wake.forEach((e) => addEventListener(e, boot, { passive: true }))
+      if (!patient) {
+        const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 2500 }) : setTimeout(boot, 400))
+        document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+      }
+    }
   </script>
 </Base>

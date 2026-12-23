@@ -1,11 +1,11 @@
 ---
-// The facts. part="role" is who built what, at reading size; part="ledger" is the ruled table. Default prints both.
+// The facts. The share of commits or code is a side note under what he built. part="role" is who built what, at reading size; part="ledger" is the ruled table. Default prints both.
 import type { Work } from '../../lib/work'
 import { roleOf, sentence } from './read'
 interface Props { entry: Work; part?: 'role' | 'ledger' }
 const { entry, part } = Astro.props
 const d = entry.data
-const role = roleOf(d.role)
+const role = roleOf(entry)
 const rows = [
   { k: 'Context', v: d.context },
   { k: 'Period', v: d.period },
@@ -17,7 +17,8 @@ const rows = [
   <dl class="case-role">
     <div>
       <dt><span class="plate">My part</span></dt>
-      <dd class:list={[role.mine.length < 24 && 'case-role-short']}>{role.mine}</dd>
+      <dd class:list={[role.mine.length < 8 && 'case-role-short']}>{role.mine}</dd>
+      {role.share && <dd class="case-role-share small">{role.share}</dd>}
     </div>
     {role.others && (
       <div class="case-role-others">

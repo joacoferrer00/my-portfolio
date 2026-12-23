@@ -1,5 +1,6 @@
 ---
-// A case study. The data picks the arrangement (headOf in components/case/read.ts); the bands below follow from it.
+// A case study. The data picks the arrangement: the header (headOf), where the flow goes (flowOf), how each closing
+// section is set (Kind), all in components/case/read.ts. Copy that is cut or lifted from the case file: display.ts.
 import Base from '../../layouts/Base.astro'
 import '../../styles/case.css'
 import Head from '../../components/case/Head.astro'
@@ -7,7 +8,9 @@ import Facts from '../../components/case/Facts.astro'
 import Metrics from '../../components/case/Metrics.astro'
 import Flow from '../../components/case/Flow.astro'
 import Comparison from '../../components/case/Comparison.astro'
-import { headOf, sectionsOf } from '../../components/case/read'
+import Sec from '../../components/case/Sec.astro'
+import { flowOf, headOf, sectionsOf, type Kind, type Section } from '../../components/case/read'
+import { metricsOf, stepNotesOf, summaryOf } from '../../components/case/display'
 import { pieces } from '../../components/pieces'
 import { allWork, workHref, type Work } from '../../lib/work'
 
@@ -21,61 +24,85 @@ const d = entry.data
 const head = headOf(entry)
 const Piece = pieces[entry.id]
 const hasPiece = entry.id in pieces
-const navField = head === 'split' ? 'paper' : head === 'open' ? 'ink' : 'yellow'
+const flow = flowOf(entry, hasPiece)
+const notes = stepNotesOf(entry)
+const headField = head === 'split' ? 'paper' : head === 'open' ? 'ink' : 'yellow'
 // the poster header already prints the first number
-const metrics = head === 'poster' ? d.metrics.slice(1) : d.metrics
-const metricsField = head === 'open' ? 'yellow' : head === 'wall' || head === 'split' ? 'ink' : 'paper'
+const metrics = head === 'poster' ? metricsOf(entry).slice(1) : metricsOf(entry)
+// the flow under the title takes the field the header leaves free, and the numbers never repeat the band above them
+const leadField = headField === 'yellow' ? 'ink' : 'yellow'
+let metricsField = head === 'open' ? 'yellow' : head === 'wall' || head === 'split' ? 'ink' : 'paper'
+if (flow === 'lead' && metricsField === leadField) metricsField = 'paper'
 // consecutive sections of the same kind share a band
-const bands: { honest: boolean; items: ReturnType<typeof sectionsOf> }[] = []
+const bands: { kind: Kind; items: Section[] }[] = []
 for (const s of sectionsOf(entry)) {
   const last = bands.at(-1)
-  if (last?.honest === s.honest) last.items.push(s)
-  else bands.push({ honest: s.honest, items: [s] })
+  if (last?.kind === s.kind) last.items.push(s)
+  else bands.push({ kind: s.kind, items: [s] })
 }
-const nextField = bands.at(-1)!.honest ? 'paper' : 'yellow'
+const firstRead = bands.findIndex((b) => b.kind === 'read')
+// the flow in the margin runs beside the sections that come before the first margin figure, at least one
+const asideSpan = (items: Section[]) => { const i = items.findIndex((s) => s.pull); return i < 0 ? items.length : Math.max(1, i) }
+const fieldOf: Record<Kind, string> = { read: 'paper', limits: 'yellow', worse: 'ink', open: 'paper' }
+const nextField = fieldOf[bands.at(-1)!.kind] === 'paper' ? 'yellow' : 'paper'
 ---
-<Base title={d.title} description={d.summary} ogType="article" navField={navField}>
-  <article class={`case case-is-${head}`}>
+<Base title={d.title} description={summaryOf(entry)} ogType="article" navField={headField}>
+  <article class={`case case-is-${head} case-flow-is-${flow}`}>
     <Head entry={entry} head={head} total={total} />
 
+    {flow === 'lead' && (
+      <section class={`field-${leadField} case-pipe case-pipe-lead`}>
+        <div class="wrap"><h2 class="label label-mark">How it flows</h2><Flow flow={d.flow} layout="lead" notes={notes} /></div>
+      </section>
+    )}
+
     {metricsField !== 'paper' && metrics.length > 0 && (
-      <section class={`field-${metricsField} case-numbers`} aria-label="Measured results"><div class="wrap"><Metrics metrics={metrics} /></div></section>
+      <section class:list={[`field-${metricsField} case-numbers`, hasPiece && 'case-numbers-compact']} aria-label="Measured results"><div class="wrap"><Metrics metrics={metrics} compact={hasPiece} /></div></section>
     )}
 
     <section class="field-paper case-facts" aria-label="Facts">
       <div class="wrap">
         <Facts entry={entry} part={head === 'split' ? 'role' : undefined} />
-        {metricsField === 'paper' && metrics.length > 0 && <Metrics metrics={metrics} />}
+        {metricsField === 'paper' && metrics.length > 0 && <Metrics metrics={metrics} compact={hasPiece} />}
       </div>
     </section>
 
     {hasPiece && <section class="field-paper case-piece" aria-label="The system, shown"><div class="wrap"><Piece entry={entry} /></div></section>}
 
-    {!hasPiece && (
+    {flow === 'strip' && (
       <section class={`${head === 'open' ? 'field-ink' : 'field-yellow'} case-pipe`}>
-        <div class="wrap"><h2 class="label label-mark">How it flows</h2><Flow flow={d.flow} /></div>
+        <div class="wrap"><h2 class="label label-mark">How it flows</h2><Flow flow={d.flow} notes={notes} /></div>
       </section>
     )}
 
     {!hasPiece && d.comparison && <section class="field-paper case-piece" aria-label="Before and after"><div class="wrap"><Comparison comparison={d.comparison} /></div></section>}
 
-    {bands.map((b, i) => (
-      <section class:list={[b.honest ? 'field-yellow case-honest' : 'field-paper case-read', hasPiece && i === 0 && 'case-read-aside']}>
+    {bands.map((b, i) => b.kind === 'read' ? (
+      <section class:list={['field-paper case-read', flow === 'margin' && i === firstRead ? 'case-read-aside' : 'case-read-hang']}>
         <div class="wrap">
           <div class="case-secs">
-            {b.items.map((s) => (
-              <section class="case-sec">
-                <h2 set:html={s.title} />
-                <div class="prose" set:html={s.html} />
-              </section>
-            ))}
+            {flow === 'margin' && i === firstRead && (
+              <div class="case-beside">
+                <div class="case-beside-text">{b.items.slice(0, asideSpan(b.items)).map((s) => <Sec s={s} />)}</div>
+                <aside class="case-aside field-yellow field-flush" aria-label="How it flows">
+                  <h2 class="label label-mark">How it flows</h2>
+                  <Flow flow={d.flow} layout="ledger" notes={notes} />
+                </aside>
+              </div>
+            )}
+            {b.items.slice(flow === 'margin' && i === firstRead ? asideSpan(b.items) : 0).map((s) => <Sec s={s} />)}
           </div>
-          {hasPiece && i === 0 && (
-            <aside class="case-aside field-yellow field-flush" aria-label="How it flows">
-              <h2 class="label label-mark">How it flows</h2>
-              <Flow flow={d.flow} layout="ledger" />
-            </aside>
-          )}
+        </div>
+      </section>
+    ) : (
+      <section class={`field-${fieldOf[b.kind]} case-honest case-honest-${b.kind}`}>
+        <div class="wrap">
+          {b.items.map((s) => (
+            <section class="case-hon">
+              <h2 set:html={s.title} />
+              <div class="prose" set:html={s.html} />
+            </section>
+          ))}
         </div>
       </section>
     ))}
@@ -84,7 +111,7 @@ const nextField = bands.at(-1)!.honest ? 'paper' : 'yellow'
       <div class="wrap">
         <p class="label label-mark">Next, case {String(next.data.order).padStart(2, '0')}</p>
         <a class="case-next-a" href={workHref(next)}><span>{next.data.title}</span></a>
-        <p class="case-next-sum">{next.data.summary}</p>
+        <p class="case-next-sum">{summaryOf(next)}</p>
         <a class="case-btn" href="/#work">All {total} cases</a>
       </div>
     </nav>

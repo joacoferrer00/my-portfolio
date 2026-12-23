@@ -2,6 +2,7 @@
 // section, or "The question" for the personal project), which metric is the key figure, and the status as a plate.
 // Every word here traces to content/work/<slug>.md. The build fails if a case has no entry.
 import type { Work } from '../../lib/work'
+import { metricsOf } from '../case/display'
 
 type Line = {
   /** One line from the case's problem section, shortened, facts unchanged. */
@@ -11,6 +12,8 @@ type Line = {
   /** The status, cut to a plate. `live` plates are filled, the rest are outlined. */
   plate: string
   live: boolean
+  /** What the figure does and does not say, from the case's own role or Limits section. Printed after its label. */
+  note?: string
 }
 
 const lines: Record<string, Line> = {
@@ -43,6 +46,7 @@ const lines: Record<string, Line> = {
     metric: 0,
     plate: 'In production',
     live: true,
+    note: 'About half of the commits are mine: the infrastructure, the shared loader and the alerting',
   },
   'dealer-map-and-reviews': {
     problem: 'Every brand publishes its dealers in a different locator, with different fields.',
@@ -85,7 +89,7 @@ const lines: Record<string, Line> = {
 export const indexLine = (w: Work) => {
   const line = lines[w.id]
   if (!line) throw new Error(`work index: no problem line for "${w.id}". Add it to src/components/home/index-lines.ts`)
-  const figure = w.data.metrics[line.metric]
+  const figure = metricsOf(w)[line.metric]
   if (!figure) throw new Error(`work index: "${w.id}" has no metric ${line.metric}`)
   return { ...line, figure, no: String(w.data.order).padStart(2, '0') }
 }

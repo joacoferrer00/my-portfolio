@@ -4,6 +4,7 @@ import type { Work } from '../../lib/work'
 import Links from './Links.astro'
 import Facts from './Facts.astro'
 import { firstLine, rawLines, type Head } from './read'
+import { summaryOf } from './display'
 interface Props { entry: Work; head: Head; total: number }
 const { entry, head, total } = Astro.props
 const d = entry.data
@@ -27,7 +28,7 @@ const steps = ['raw', 'raw raw-50', 'raw raw-20']
     <div class="case-title">
       <p class="label label-mark">{kicker}</p>
       <h1>{d.title}</h1>
-      <p class="case-sum">{d.summary}</p>
+      <p class="case-sum">{summaryOf(entry)}</p>
       {head === 'open' && d.links && <Links links={d.links} />}
     </div>
     {head === 'poster' && d.metrics[0] && (

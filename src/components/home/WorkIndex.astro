@@ -2,8 +2,9 @@
 // The work index: the hero's wall, continued. Every case is a line that arrives as its problem, in raw type, and
 // is read into a record: title, one figure with its condition, status.
 // Orders 1 to 4 are specimen lines on an ink band, the other seven are rows of one ruled table on paper.
-// Without JavaScript, on touch screens and under reduced motion every line is already read. With a mouse the
-// lines below the reading line stay raw until the page reaches them, or until they are hovered or focused.
+// Every line is complete and readable from the start. With a mouse and motion allowed, the title and the figure of
+// a line the page has not reached yet are set in the raw grade, at full contrast, and step down to plain type as the
+// line crosses 85% of the viewport. Hover reads a line too, keyboard focus reads it at once.
 import { allWork, workHref } from '../../lib/work'
 import { indexLine } from './index-lines'
 import '../../styles/home.css'
@@ -18,25 +19,24 @@ const total = String(work.length).padStart(2, '0')
     <header class="wi-head">
       <p class="label label-mark">Work ledger</p>
       <h2 class="wi-h" id="wi-h"><span><b>{work.length}</b> problems in.</span> <span><b>{work.length}</b> records out.</span></h2>
-      <p class="wi-intro">Each line arrives as the problem and is read into a record: what I built, one figure, and the condition it was measured under.</p>
+      <p class="wi-intro">Each line arrives as the problem and is read into a record: what I built, one figure, and what that figure counts or the condition it was measured under.</p>
     </header>
 
     <div class="wi-cols label" aria-hidden="true"><span>No.</span><span>Record</span><span>Key figure, with its condition</span></div>
     <ol class="wi-specs">
-      {specimens.map(({ w, href, no, problem, figure, plate, live }) => (
+      {specimens.map(({ w, href, no, problem, figure, plate, live, note }) => (
         <li>
           <a class="wi-row wi-spec" href={href}>
             <span class="wi-no"><b>{no}</b><i>/{total}</i></span>
-            <span class="wi-raw" aria-hidden="true">{problem}</span>
             <div class="wi-body">
               <p class="wi-cap">{problem}</p>
-              <h3 class="wi-title"><span class="wi-ink">{w.data.title}</span></h3>
+              <h3 class="wi-title"><span class="wi-ink"><span class="wi-txt">{w.data.title}</span></span></h3>
               <p class="wi-meta"><span class:list={['plate', live ? 'plate-ok' : 'plate-ne']}>{plate}</span><span class="label">{w.data.period}</span></p>
               <p class="wi-status">{w.data.status}</p>
             </div>
             <div class="wi-fig">
               <p class="wi-num">{figure.value}</p>
-              <p class="wi-cond">{figure.label}</p>
+              <p class="wi-cond">{figure.label}{note && <span class="wi-note">. {note}.</span>}</p>
               <p class="wi-go label" aria-hidden="true">Read the record <span>&rarr;</span></p>
             </div>
           </a>
@@ -51,40 +51,39 @@ const total = String(work.length).padStart(2, '0')
     <h3 class="label label-mark" id="wi-more-h">Records {rows[0].no} to {rows[rows.length - 1].no}</h3>
     <div class="wi-thead label" aria-hidden="true"><span>No.</span><span>Record</span><span class="wi-ctx">Context</span><span>Period</span><span>Status</span><span>Key figure</span></div>
     <ol class="wi-table">
-      {rows.map(({ w, href, no, problem, figure, plate, live }) => (
+      {rows.map(({ w, href, no, problem, figure, plate, live, note }) => (
         <li>
           <a class="wi-row wi-tr" href={href}>
             <span class="wi-no"><b>{no}</b></span>
-            <span class="wi-raw" aria-hidden="true">{problem}</span>
             <div class="wi-rec">
               <p class="wi-cap">{problem}</p>
-              <h4 class="wi-title"><span class="wi-ink">{w.data.title}</span></h4>
+              <h4 class="wi-title"><span class="wi-ink"><span class="wi-txt">{w.data.title}</span></span></h4>
             </div>
             <p class="wi-ctx">{w.data.context}</p>
             <p class="wi-per label">{w.data.period}</p>
             <p class="wi-st"><span class:list={['plate', live ? 'plate-ok' : 'plate-ne']}>{plate}</span></p>
-            <p class="wi-kf"><b>{figure.value}</b> <span>{figure.label}</span></p>
+            <p class="wi-kf"><b>{figure.value}</b> <span>{figure.label}{note && `. ${note}.`}</span></p>
           </a>
         </li>
       ))}
     </ol>
-    <p class="wi-end"><span class="plate">End</span><span class="label">{work.length} of {work.length} listed. Every figure keeps the condition it was measured under.</span></p>
+    <p class="wi-end"><span class="plate">End</span><span class="label">{work.length} of {work.length} listed. Measured results keep their condition. Counts say what was counted.</span></p>
   </div>
 </section>
 
 <script>
-  // Reading order. Lines the page has not reached yet stay raw, and are read as they cross a line at 72% of the
-  // viewport, or the moment they are hovered or focused. Once read, a line stays read.
+  // Reading order. The title and figure of a line the page has not reached stay in the raw grade and are read as
+  // the line crosses 85% of the viewport, or when it is hovered. Keyboard focus reads at once. Read stays read.
   const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)')
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const rows = [...document.querySelectorAll<HTMLElement>('.wi-row')]
   if (rows.length && fine.matches && !calm.matches) {
     let unread = rows
-    const read = (el: Element) => el.classList.add('is-read')
+    const read = (el: Element, now = false) => el.classList.add('is-read', ...(now ? ['is-now'] : []))
     // also catches lines a jump (an anchor, a restored scroll position) has already carried past the line
-    const pass = () => {
-      const line = innerHeight * 0.72
-      unread = unread.filter((el) => (el.getBoundingClientRect().top < line ? (read(el), false) : !el.classList.contains('is-read')))
+    const pass = (now = false) => {
+      const line = innerHeight * 0.85
+      unread = unread.filter((el) => (el.getBoundingClientRect().top < line ? (read(el, now), false) : !el.classList.contains('is-read')))
       if (!unread.length) removeEventListener('scroll', onScroll)
     }
     let queued = false
@@ -93,10 +92,11 @@ const total = String(work.length).padStart(2, '0')
       queued = true
       requestAnimationFrame(() => ((queued = false), pass()))
     }
-    pass()
+    // whatever is on screen at load is already read, with no animation
+    pass(true)
     unread.forEach((el) => {
       el.addEventListener('pointerenter', () => read(el), { once: true })
-      el.addEventListener('focusin', () => read(el), { once: true })
+      el.addEventListener('focusin', () => read(el, true), { once: true })
     })
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('resize', onScroll, { passive: true })

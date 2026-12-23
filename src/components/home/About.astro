@@ -24,8 +24,10 @@ const webp = await getImage({ src: photo, format: 'webp', width: 640, quality: 7
 // the same picture before it is read: 40 pixels across, drawn with hard pixels
 const coarse = await getImage({ src: photo, format: 'webp', width: 40, quality: 80 })
 
+// A percentage whose baseline is not stated in content/ is left out of the display copy: the note keeps what was done.
+const plain = (note: string) => note.split(/(?<=\.)\s+/).filter((part) => !/\d\s?%/.test(part)).join(' ')
 const ledger = [
-  ...site.experience.map((e) => ({ ...e, now: / to now$/.test(e.when), kind: 'Work' })),
+  ...site.experience.map((e) => ({ ...e, note: plain(e.note), now: / to now$/.test(e.when), kind: 'Work' })),
   ...site.education.map((e) => ({ ...e, note: '', now: false, kind: 'Degree' })),
 ]
 ---
@@ -69,7 +71,7 @@ const ledger = [
           <li class="ab-row">
             <p class="ab-st"><span class:list={['plate', e.now ? 'plate-ok' : 'plate-ne']}>{e.now ? 'Now' : e.kind === 'Degree' ? 'Degree' : 'Closed'}</span></p>
             <p class="ab-when label">{e.when}</p>
-            <p class="ab-what"><b>{e.what}</b><span>{e.where}</span></p>
+            <p class="ab-what"><b>{e.what.split(/(\([^)]*\))/).map((s) => (s.startsWith('(') ? <i class="ab-nb">{s}</i> : s))}</b><span>{e.where}</span></p>
             <p class="ab-note">{e.note}</p>
           </li>
         ))}

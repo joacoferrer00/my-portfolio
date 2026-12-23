@@ -1,15 +1,66 @@
 ---
-// The window-shaped highlight of the hero's glass dome, redrawn flat: four panes of a softbox, upper left.
-// Decorative. Shared by the two pieces of owner A.
+// The glass of a figure lens, drawn in SVG so it sits next to the hero's rendered dome: a cast shadow and a contact
+// shadow, the body, a face that turns yellow toward its edge and a thick ground rim (both pick up the yellow field),
+// the lip where the rim meets the face, and on top the softbox window of the hero (four panes, upper left) with a specular arc and a bounce arc on the rim.
+// Decorative. The parent is the lens box: position it, give it a square size and no background of its own.
+// Shared by the pieces of owner A. `id` must be unique on the page (it prefixes the gradient and filter ids).
+interface Props {
+  id: string
+  /** `paper`: a plain reading face. `split`: yellow left half, paper right half (the parity lens). */
+  face?: 'paper' | 'split'
+}
+const { id, face = 'paper' } = Astro.props
+const ring = 'M0 100a100 100 0 1 0 200 0a100 100 0 1 0-200 0ZM8.5 100a91.5 91.5 0 1 0 183 0a91.5 91.5 0 1 0-183 0Z'
 ---
-<svg class="a-glint" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-  <g fill="#fbf7ea">
+<svg class="a-glass a-glass-u" viewBox="-24 -24 248 262" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id={`${id}-cast`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10" /></filter>
+    <filter id={`${id}-touch`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4" /></filter>
+    <radialGradient id={`${id}-dome`} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.66" stop-color="#ffd60a" stop-opacity="0" />
+      <stop offset="0.86" stop-color="#ffd60a" stop-opacity="0.2" />
+      <stop offset="1" stop-color="#ffd60a" stop-opacity="0.72" />
+    </radialGradient>
+    <radialGradient id={`${id}-edge`} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.9" stop-color="#3a2a00" stop-opacity="0" />
+      <stop offset="1" stop-color="#3a2a00" stop-opacity="0.16" />
+    </radialGradient>
+    <linearGradient id={`${id}-rim`} x1="0.16" y1="0.1" x2="0.84" y2="0.9">
+      <stop offset="0" stop-color="#fffdf2" stop-opacity="0.9" />
+      <stop offset="0.3" stop-color="#fffdf2" stop-opacity="0.18" />
+      <stop offset="0.62" stop-color="#5a4200" stop-opacity="0.1" />
+      <stop offset="1" stop-color="#3a2a00" stop-opacity="0.5" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="116" cy="128" rx="96" ry="93" fill="#4a3600" opacity="0.4" filter={`url(#${id}-cast)`} />
+  <circle cx="104.5" cy="107.5" r="98.5" fill="#2a1f00" opacity="0.5" filter={`url(#${id}-touch)`} />
+  {face === 'split' ? (
+    <>
+      <path d="M100 0a100 100 0 0 0 0 200Z" fill="#ffd60a" />
+      <path d="M100 0a100 100 0 0 1 0 200Z" fill="#fbf7ea" />
+    </>
+  ) : (
+    <circle cx="100" cy="100" r="100" fill="#fbf7ea" />
+  )}
+  <circle cx="100" cy="100" r="92" fill={`url(#${id}-dome)`} />
+  <circle cx="100" cy="100" r="92" fill={`url(#${id}-edge)`} />
+  <path d={ring} fill="#ffd60a" fill-rule="evenodd" />
+  <path d={ring} fill={`url(#${id}-rim)`} fill-rule="evenodd" />
+  <circle cx="100" cy="100" r="91.5" fill="none" stroke="#14120b" stroke-opacity="0.5" stroke-width="0.55" />
+  <circle cx="100" cy="100" r="99.55" fill="none" stroke="#14120b" stroke-width="0.9" />
+</svg>
+<svg class="a-glass a-glass-o" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <g fill="#fffdf2" transform="translate(25 10) scale(0.33)">
     <path d="M6 44 L52 26 L57 40 L12 59 Z" />
     <path d="M58 23 L104 5 L108 20 L63 38 Z" />
-    <path d="M14 64 L59 45 L63 57 L19 76 Z" opacity="0.82" />
-    <path d="M65 43 L110 25 L113 37 L69 55 Z" opacity="0.82" />
+    <path d="M14 64 L59 45 L63 57 L19 76 Z" opacity="0.8" />
+    <path d="M65 43 L110 25 L113 37 L69 55 Z" opacity="0.8" />
   </g>
+  <path d="M9.8 67.2A96 96 0 0 1 75.2 7.3" fill="none" stroke="#fffdf2" stroke-opacity="0.95" stroke-width="2.1" stroke-linecap="round" />
+  <path d="M186.6 140.4A95.5 95.5 0 0 1 124.7 192.2" fill="none" stroke="#fffdf2" stroke-opacity="0.6" stroke-width="1.3" stroke-linecap="round" />
 </svg>
 <style>
-  .a-glint { position: absolute; left: 17%; top: 7.5%; width: 21%; height: auto; pointer-events: none; opacity: 0.92; }
+  .a-glass { position: absolute; pointer-events: none; overflow: visible; }
+  .a-glass-u { left: -12%; top: -12%; width: 124%; height: 131%; z-index: 0; }
+  .a-glass-o { inset: 0; width: 100%; height: 100%; z-index: 3; }
 </style>

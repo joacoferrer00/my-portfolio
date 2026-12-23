@@ -77,7 +77,8 @@ vec3 wall(vec2 p) {
   float row = floor((p.y - uRows.x) / uRows.y) + uRows.w;
   float s = texelFetch(uRowState, ivec2(int(clamp(row, 0.0, uRows.z - 1.0)), 0), 0).r;
   float read = row < uRows.z ? step(p.x / uStage.x, s * 1.02 - 0.01) : 1.0;
-  c = mix(c, cTone, t.r * (1.0 - read));
+  // past the last record the wall is the next batch: its raw lines stay raw
+  c = mix(c, cTone, t.r * max(1.0 - read, step(uRows.z, row)));
   c = mix(c, cInk, max(t.g, t.b) * read);
   // the pinned foot of the table: flat field under a rule, then the readout plate on it
   float inFoot = step(uFoot.x, p.x) * step(uFoot.y, p.y);
@@ -186,6 +187,10 @@ void main() {
   float farSide = max(dot(normalize(N.xy + 1e-5), vec2(0.7071, -0.7071)), 0.0);
   col += vec3(1.0, 0.97, 0.86) * 0.55 * seat * farSide * farSide * farSide;
   col = col * (1.0 - F) + refl * F;
+  // the seat: where the wall of the dome turns edge-on it reflects the yellow page and would melt into the field.
+  // A thin deep line there closes the outline all the way round, the lit side included.
+  float rim = smoothstep(0.2, 0.04, N.z);
+  col = mix(col, col * vec3(0.5, 0.42, 0.2), rim * 0.82);
   gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);
 }
 `

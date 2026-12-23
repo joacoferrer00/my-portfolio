@@ -10,14 +10,14 @@
 .wi-row { display: grid; position: relative; color: inherit; text-decoration: none; }
 .wi-row:focus-visible { outline-offset: 6px; }
 
-/* the line as it arrived: raw type, tone on tone. Shown only while a line is unread (see .wi-live) */
-.wi-raw { display: none; font-family: var(--raw); font-weight: 400; color: var(--raw-tone); letter-spacing: 0.01em; overflow: hidden; }
-/* the same line once read: a caption above the record, in the last grade before plain type */
+/* the problem as it arrived: a caption above the record, in the last grade before plain type */
 .wi-cap { font: 400 var(--fs-small) / 1.36 var(--raw-20); letter-spacing: 0.005em; color: var(--dim); max-width: 36em; }
 .wi-no { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
 .wi-no b { font-weight: 700; }
 .wi-no i { font-style: normal; opacity: 0.62; }
 .wi-ink { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* the glyphs paint in a later layer than the highlight, so the band of line two never covers the descenders of line one */
+.wi-txt { position: relative; }
 
 /* ---------- head ---------- */
 .wi-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25em); column-gap: var(--s-7); align-items: end; }
@@ -36,7 +36,6 @@
 .wi-spec { --wi-gap: var(--s-6); grid-template-columns: var(--wi-spec-cols); column-gap: var(--wi-gap); align-items: start; padding: var(--s-7) 0 calc(var(--s-7) + 4px); border-bottom: var(--rule-w) solid var(--rule); }
 .wi-specs > li:last-child .wi-spec { border-bottom: var(--rule-w-strong) solid var(--fg); }
 .wi-spec .wi-no { grid-column: 1; grid-row: 1; padding-top: 5px; color: var(--yellow); }
-.wi-spec .wi-raw { grid-column: 2 / -1; grid-row: 1; font-size: clamp(34px, 4.6vw, 70px); line-height: 1.06; }
 .wi-body { grid-column: 2; grid-row: 1; }
 .wi-fig { grid-column: 3; grid-row: 1; }
 .wi-spec .wi-title { margin-top: var(--s-4); font: 700 clamp(30px, 3.3vw, 50px) / 1.02 var(--serif); letter-spacing: -0.024em; text-wrap: balance; max-width: 13em; }
@@ -46,6 +45,7 @@
 .wi-num { font: 700 clamp(60px, 8.5vw, 130px) / 0.86 var(--serif); letter-spacing: -0.04em; white-space: nowrap; color: var(--yellow); margin-top: -0.04em; margin-left: -0.03em; }
 .wi-cond { margin-top: var(--s-4); font-size: clamp(19px, 1.6vw, 23px); line-height: 1.34; max-width: 22em; }
 .wi-cond::first-letter { text-transform: uppercase; }
+.wi-note { color: var(--dim); }
 .wi-go { margin-top: var(--s-5); font-weight: 700; color: var(--yellow); }
 .wi-go span { display: inline-block; transition: transform var(--t-fast) var(--out); }
 
@@ -60,7 +60,6 @@
 .wi-table > li:last-child .wi-tr { border-bottom: var(--rule-w-strong) solid var(--fg); }
 .wi-tr > * { grid-row: 1; }
 .wi-tr .wi-no { grid-column: 1; padding-top: 7px; }
-.wi-tr .wi-raw { grid-column: 2 / -1; font-size: 25px; line-height: 1.2; white-space: nowrap; }
 .wi-rec { grid-column: 2; display: flex; flex-direction: column-reverse; }
 .wi-tr .wi-title { font: 700 23px / 1.14 var(--serif); letter-spacing: -0.014em; text-wrap: balance; }
 .wi-tr .wi-cap { margin-top: 7px; line-height: 1.32; }
@@ -72,25 +71,19 @@
 .wi-end { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
 .wi-end .label { line-height: 1.5; }
 
-/* ---------- unread lines (a mouse, motion allowed, script running) ---------- */
-.wi-live .wi-row:not(.is-read) .wi-raw { display: block; }
-.wi-live .wi-row:not(.is-read) > :not(.wi-no):not(.wi-raw) { opacity: 0; }
-.wi-live .wi-spec:not(.is-read) .wi-raw { max-height: 2.12em; }
-/* being read: the type steps down the grades, 100 to plain, as under the stone */
-.wi-live .wi-row.is-read .wi-title, .wi-live .wi-row.is-read .wi-num, .wi-live .wi-row.is-read .wi-kf b { animation: wi-grade 0.42s step-end both; }
-.wi-live .wi-row.is-read .wi-cap, .wi-live .wi-row.is-read .wi-meta, .wi-live .wi-row.is-read .wi-status, .wi-live .wi-row.is-read .wi-cond, .wi-live .wi-row.is-read .wi-go,
-.wi-live .wi-row.is-read .wi-ctx, .wi-live .wi-row.is-read .wi-per, .wi-live .wi-row.is-read .wi-st, .wi-live .wi-row.is-read .wi-kf span { animation: wi-set 0.42s step-end both; }
+/* ---------- unread lines (a mouse, motion allowed, script running) ----------
+   Nothing is hidden. Only the title and the figure of an unread line change: they are set in the raw grade, in an ink
+   that keeps 4.5:1 or more on its field. Reading steps the type down the grades, 100 to plain, in 0.3s. */
+.wi-live .wi-row:not(.is-read) .wi-title, .wi-live .wi-row:not(.is-read) .wi-num, .wi-live .wi-row:not(.is-read) .wi-kf b { font-family: var(--raw); font-weight: 400; color: var(--dim); }
+.wi-live .wi-row.is-read .wi-title, .wi-live .wi-row.is-read .wi-num, .wi-live .wi-row.is-read .wi-kf b { animation: wi-grade 0.3s step-end both; }
+.wi-live .wi-row.is-now .wi-title, .wi-live .wi-row.is-now .wi-num, .wi-live .wi-row.is-now .wi-kf b { animation: none; }
 @keyframes wi-grade {
-  0% { font-family: var(--raw); font-weight: 400; color: var(--raw-tone); }
-  22% { font-family: var(--raw-70); font-weight: 400; color: var(--raw-tone); }
-  42% { font-family: var(--raw-50); font-weight: 400; color: var(--dim); }
-  62% { font-family: var(--raw-35); font-weight: 400; }
-  82% { font-family: var(--raw-20); font-weight: 400; }
+  0% { font-family: var(--raw); font-weight: 400; color: var(--dim); }
+  20% { font-family: var(--raw-70); font-weight: 400; color: var(--dim); }
+  40% { font-family: var(--raw-50); font-weight: 400; color: var(--dim); }
+  60% { font-family: var(--raw-35); font-weight: 400; }
+  80% { font-family: var(--raw-20); font-weight: 400; }
   100% { }
-}
-@keyframes wi-set {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
 }
 
 @media (max-width: 1179px) {
@@ -168,6 +161,7 @@
 .ab-row:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
 .ab-when { padding-top: 8px; line-height: 1.4; }
 .ab-what b { display: block; font: 700 25px / 1.12 var(--serif); letter-spacing: -0.016em; }
+.ab-nb { font-style: inherit; white-space: nowrap; }
 .ab-what span { display: block; margin-top: 5px; font-size: var(--fs-small); line-height: 1.32; }
 .ab-note { font-size: var(--fs-small); line-height: 1.38; max-width: 34em; padding-top: 3px; }
 

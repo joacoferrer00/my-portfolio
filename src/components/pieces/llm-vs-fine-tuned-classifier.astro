@@ -5,7 +5,9 @@
 // set between two runs: a small invented batch that can be read again).
 // Without JavaScript the last band shows a second run with one in five changed. The script only adds "Run it again".
 // Measured numbers come from the case file: frontmatter `comparison` and the body. The rest says it is invented.
+// The figcaption opens the figure: one sentence that says what the three bands are.
 import type { Work } from '../../lib/work'
+import Glass from './a-glint.astro'
 
 interface Props {
   entry: Work
@@ -33,7 +35,11 @@ const wall = [
 ]
 
 // From the case body: on the 717 comments where the systems disagreed, the LLM was closer on 486, the old model on 88.
+// The third segment is the remainder of those two counts (717 - 486 - 88). The case file does not describe them, so the label stays neutral.
 const DIS = { total: 717, llm: 486, old: 88 }
+const rest = DIS.total - DIS.llm - DIS.old
+// Scores are printed exactly as the case file writes them (0.6, 0.81): no decimals are added.
+const f3 = (n: number) => String(n)
 const share = (n: number) => `${((n / DIS.total) * 100).toFixed(2)}%`
 
 // Invented batch for the "run it again" control. `alt` is the topic set a second reading may come back with.
@@ -49,21 +55,28 @@ const batch = [
   { t: 'Ready a day early.', first: 'Wait time', alt: 'Wait time + Communication' },
   { t: 'Cold coffee in the waiting room.', first: 'Facilities', alt: 'Facilities + Wait time' },
 ]
-const staticChanged = new Set([2, 7]) // the end state shown without JavaScript: two of ten, one in five
+// The end state shown without JavaScript: one line in each half of the batch, so one in five on the phone (which
+// shows the first five lines) and on wide screens (which show the ten).
+const staticChanged = new Set([2, 7])
 const pad = (n: number) => String(n).padStart(2, '0')
 ---
 <figure class="a-ll" data-piece={entry.id}>
   <header class="a-ll-top">
     <p class="label label-mark">One comment, read twice</p>
-    <p class="label a-ll-ill">Invented comment and labels, to show the kind of difference</p>
+    <p class="label a-ll-ill"><span class="plate plate-ne">Demo</span> Invented comment and labels</p>
   </header>
+  <figcaption class="a-ll-lead">
+    The same comment, labelled by the old model and by the LLM. Under it, the measured gap between the two
+    systems and what the switch made worse.
+  </figcaption>
 
   <!-- ---------- yellow: the same comment under two lenses ---------- -->
   <div class="a-ll-stage field-yellow field-flush">
-    <div class="raw a-ll-wall" aria-hidden="true">{wall.map((l) => <span>{l}</span>)}</div>
+    <div class="raw a-ll-wall" aria-hidden="true">{[...wall, ...wall].map((l) => <span>{l}</span>)}</div>
 
     <div class="a-ll-read a-ll-read-old">
       <div class="a-ll-lens">
+        <Glass id="a-ll-g1" />
         <div class="a-ll-card">
           <p class="label a-ll-who">Before <b>{cmp.before}</b></p>
           <p class="a-ll-q a-ll-q-old">The repair was fine, but I waited three weeks for the part and nobody called back.</p>
@@ -78,6 +91,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
     <div class="a-ll-read a-ll-read-new">
       <div class="a-ll-lens">
+        <Glass id="a-ll-g2" />
         <div class="a-ll-card">
           <p class="label a-ll-who">After <b>{cmp.after}</b></p>
           <p class="a-ll-q">The repair was fine, but I <span class="evidence">waited three weeks for the part</span> and <span class="evidence">nobody called back</span>.</p>
@@ -105,8 +119,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
             <p class="a-ll-row-l">{r.label}</p>
             <div class="a-ll-track">
               <span class="a-ll-bar" aria-hidden="true"></span>
-              <span class="a-ll-old"><i class="a-ll-dot a-ll-dot-old" aria-hidden="true"></i><b><span class="sr-only">{cmp.before}: </span>{r.before}</b></span>
-              <span class="a-ll-new"><i class="a-ll-dot a-ll-dot-new" aria-hidden="true"></i><b><span class="sr-only">{cmp.after}: </span>{r.after}</b></span>
+              <span class="a-ll-old"><i class="a-ll-dot a-ll-dot-old" aria-hidden="true"></i><b><span class="sr-only">{cmp.before}: </span>{f3(r.before)}</b></span>
+              <span class="a-ll-new"><i class="a-ll-dot a-ll-dot-new" aria-hidden="true"></i><b><span class="sr-only">{cmp.after}: </span>{f3(r.after)}</b></span>
             </div>
           </div>
         ))}
@@ -125,8 +139,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
       <dl class="a-ll-dis-k">
         <div><dt><i class="a-ll-sw a-ll-sw-llm" aria-hidden="true"></i>{DIS.llm}</dt><dd class="small">the LLM</dd></div>
         <div><dt><i class="a-ll-sw a-ll-sw-old" aria-hidden="true"></i>{DIS.old}</dt><dd class="small">the old model</dd></div>
+        <div><dt><i class="a-ll-sw a-ll-sw-rest" aria-hidden="true"></i>{rest}</dt><dd class="small">the rest</dd></div>
       </dl>
-      <p class="small">The gain also holds under a lenient score that groups neighbouring labels: 0.48 to 0.78.</p>
+      <p class="small a-ll-lenient">The gain also holds under a lenient score that groups neighbouring labels: 0.48 to 0.78.</p>
     </div>
   </div>
 
@@ -141,9 +156,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
     </div>
 
     <div class="a-ll-batch">
+      <p class="label a-ll-b-tag"><span class="plate">Demo</span> Invented lines, read twice</p>
       <div class="a-ll-b-row a-ll-b-head" aria-hidden="true">
         <span class="a-ll-b-n">No.</span>
-        <span class="a-ll-b-t">Invented batch</span>
+        <span class="a-ll-b-t">Comment</span>
         <span class="a-ll-b-f">Run 01</span>
         <span class="a-ll-b-s">Run <span data-a-run>02</span></span>
       </div>
@@ -152,34 +168,29 @@ const pad = (n: number) => String(n).padStart(2, '0')
           <li class:list={['a-ll-b-row', staticChanged.has(i) && 'is-changed']} data-a-row data-first={b.first} data-alt={b.alt}>
             <span class="a-ll-b-n" aria-hidden="true">{pad(i + 1)}</span>
             <span class="a-ll-b-t">{b.t}</span>
-            <span class="a-ll-b-f"><span class="sr-only">first run: </span>{b.first}</span>
-            <span class="a-ll-b-s"><span class="sr-only">this run: </span><span class="a-ll-b-now" data-a-now>{staticChanged.has(i) ? b.alt : b.first}</span><span class="plate a-ll-b-chg">Changed</span></span>
+            <span class="a-ll-b-f"><span class="a-ll-b-k a-ll-b-k1" aria-hidden="true">Run 01</span><span class="a-ll-b-k a-ll-b-same" aria-hidden="true">Same in both</span><span class="sr-only">first run: </span><span class="a-ll-b-fv">{b.first}</span></span>
+            <span class="a-ll-b-s"><span class="a-ll-b-k" aria-hidden="true">Run <span data-a-run>02</span></span><span class="sr-only">this run: </span><span class="a-ll-b-now" data-a-now>{staticChanged.has(i) ? b.alt : b.first}</span><span class="plate a-ll-b-chg">Changed</span></span>
           </li>
         ))}
       </ol>
       <p class="small a-ll-b-cap" aria-live="polite">
-        Run <span data-a-run>02</span> against run 01: <b data-a-pct>20%</b> of this invented batch changed topic set.
-        The measured share on the real file was about 21%. Each new run changes a different one in five or so.
+        Run <span data-a-run>02</span> against run 01: <b>one in five</b> of these invented lines came back with another topic set.
+        The button is a demo fixed at that rate, the scale of the measured 21%.
       </p>
     </div>
   </div>
-
-  <figcaption class="small">
-    Top: an invented comment, to show what a broad label and two detailed ones look like. Middle: the offline evaluation.
-    Bottom: the price of the switch, on ten invented lines.
-  </figcaption>
 </figure>
 
 <script>
-  // "Run it again": re-reads the invented batch. Each line comes back with another topic set with p = 0.21,
-  // redrawn until between one and four lines changed, so the batch never reads as 0% or as half.
+  // "Run it again": re-reads the invented batch. The demo is fixed at one line in five, the scale of the measured
+  // 21%: each run moves one line in the first half and one in the second, never the pair of the run before.
   const root = document.querySelector<HTMLElement>('.a-ll-again')
   const btn = root?.querySelector<HTMLButtonElement>('[data-a-rerun]')
   if (root && btn) {
     const rows = [...root.querySelectorAll<HTMLElement>('[data-a-row]')]
     const runs = root.querySelectorAll<HTMLElement>('[data-a-run]')
-    const pct = root.querySelector<HTMLElement>('[data-a-pct]')!
     const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const half = rows.length / 2
     let run = 2
     let busy = false
     btn.hidden = false
@@ -188,30 +199,30 @@ const pad = (n: number) => String(n).padStart(2, '0')
       row.classList.toggle('is-changed', changed)
       row.classList.remove('is-reading')
     }
+    /** another line of the same half than the one that changed last time */
+    const pick = (from: number) => {
+      const was = rows.findIndex((r, i) => i >= from && i < from + half && r.classList.contains('is-changed'))
+      const free = Array.from({ length: half }, (_, i) => from + i).filter((i) => i !== was)
+      return free[Math.floor(Math.random() * free.length)]
+    }
     btn.addEventListener('click', () => {
       if (busy) return
       busy = true
       run += 1
-      let flips: boolean[] = []
-      let n = 0
-      do {
-        flips = rows.map(() => Math.random() < 0.21)
-        n = flips.filter(Boolean).length
-      } while (n < 1 || n > 4)
+      const moved = new Set([pick(0), pick(half)])
       const done = () => {
         runs.forEach((el) => (el.textContent = String(run).padStart(2, '0')))
-        pct.textContent = `${Math.round((n / rows.length) * 100)}%`
         busy = false
       }
       if (still.matches) {
-        rows.forEach((row, i) => settle(row, flips[i]))
+        rows.forEach((row, i) => settle(row, moved.has(i)))
         done()
         return
       }
       rows.forEach((row, i) => {
         row.classList.remove('is-changed')
         row.classList.add('is-reading')
-        setTimeout(() => settle(row, flips[i]), 260 + i * 90)
+        setTimeout(() => settle(row, moved.has(i)), 260 + i * 90)
       })
       setTimeout(done, 300 + rows.length * 90)
     })
@@ -221,16 +232,18 @@ const pad = (n: number) => String(n).padStart(2, '0')
 <style>
   .a-ll { --d: 480px; display: block; }
   .a-ll-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); padding-bottom: var(--s-3); }
-  .a-ll-ill { opacity: 0.86; }
+  .a-ll-ill { display: flex; align-items: center; gap: var(--s-3); }
+  .a-ll figcaption.a-ll-lead { margin: 0 0 var(--s-5); max-width: 40em; font-size: var(--fs-body); line-height: 1.4; }
 
   /* ---------- yellow ---------- */
   .a-ll-stage { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; padding: var(--s-7) 0 var(--s-6); border-top: var(--rule-w-strong) solid var(--ink); }
   .a-ll-wall { position: absolute; inset: 0; padding-top: 6px; font-size: 40px; line-height: 1.38; white-space: nowrap; }
   .a-ll-wall span { display: block; }
   .a-ll-read { position: relative; display: grid; justify-items: center; gap: var(--s-4); }
-  .a-ll-lens { position: relative; width: var(--d); height: var(--d); border-radius: 50%; background: var(--paper); color: var(--ink); display: grid; place-items: center; box-shadow: 0 0 0 var(--rule-w-strong) var(--ink), 14px 26px 44px -6px rgb(74 54 0 / 0.45); --ev-bg: var(--yellow); --ev-fg: var(--ink); --ev-line: transparent; --rule: var(--rule-ink); }
-  .a-ll-lens::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: var(--rule-w) solid var(--rule-ink); pointer-events: none; }
-  .a-ll-card { width: calc(var(--d) * 0.67); }
+  /* the glass itself (body, rim, shadows, highlight) is drawn by a-glint.astro */
+  .a-ll-lens { position: relative; width: var(--d); height: var(--d); border-radius: 50%; color: var(--ink); display: grid; place-items: center; --ev-bg: var(--yellow); --ev-fg: var(--ink); --ev-line: transparent; --rule: var(--rule-ink); }
+  .a-ll-card { position: relative; z-index: 1; width: calc(var(--d) * 0.65); }
+  .a-ll-tape { position: relative; z-index: 4; }
   .a-ll-who { padding-bottom: var(--s-2); border-bottom: var(--rule-w-strong) solid var(--ink); }
   .a-ll-who b { margin-left: 0.6em; }
   .a-ll-q { padding: var(--s-4) 0 var(--s-4); font-size: clamp(18px, calc(var(--d) * 0.058), 28px); line-height: 1.28; }
@@ -249,18 +262,24 @@ const pad = (n: number) => String(n).padStart(2, '0')
   .a-ll-dot { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 50%; }
   .a-ll-dot-old { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
   .a-ll-dot-new { background: var(--ink); }
-  .a-ll-rows { position: relative; margin-top: var(--s-5); padding-right: 104px; }
+  /* --room: the space kept right of the 0 to 1 rule for the last value, inside the axis */
+  .a-ll-rows { --room: 104px; position: relative; margin-top: var(--s-5); }
   .a-ll-row { padding-top: var(--s-4); border-top: var(--rule-w) solid var(--rule); }
   .a-ll-row-l { font-weight: 700; font-size: var(--fs-body); line-height: 1.2; }
-  .a-ll-track { position: relative; height: 76px; background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
+  .a-ll-track { position: relative; height: 76px; margin-right: var(--room); background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
   /* the gain, drawn with the highlighter */
   .a-ll-bar { position: absolute; top: 50%; left: calc(var(--b) * 100%); width: calc((var(--a) - var(--b)) * 100%); height: 26px; margin-top: -13px; background: var(--yellow); }
-  .a-ll-old, .a-ll-new { position: absolute; top: 50%; display: flex; align-items: center; gap: 10px; transform: translateY(-50%); white-space: nowrap; }
+  .a-ll-old, .a-ll-new { position: absolute; top: 50%; display: flex; align-items: center; transform: translateY(-50%); white-space: nowrap; }
+  /* each value knocks the rule out, up to its dot: the highlighter is the only thing between the two dots */
+  .a-ll-old b, .a-ll-new b { background: var(--bg); }
+  .a-ll-old b { padding: 5px 10px 5px 8px; }
+  .a-ll-new b { padding: 3px 10px 3px 10px; }
+  .a-ll-track .a-ll-dot { position: relative; z-index: 1; }
   .a-ll-old { right: calc(100% - var(--b) * 100% - 9px); flex-direction: row-reverse; }
   .a-ll-new { left: calc(var(--a) * 100% - 9px); }
   .a-ll-old b { font: 400 var(--fs-body) / 1 var(--serif); }
   .a-ll-new b { font: 700 var(--fs-figure) / 1 var(--serif); letter-spacing: var(--track-head); }
-  .a-ll-axis { display: flex; justify-content: space-between; padding-top: var(--s-2); border-top: var(--rule-w-strong) solid var(--ink); }
+  .a-ll-axis { display: flex; justify-content: space-between; padding: var(--s-2) var(--room) 0 0; border-top: var(--rule-w-strong) solid var(--ink); }
   .a-ll-axis span:nth-child(2) { transform: translateX(-0.5ch); }
   .a-ll-note { margin-top: var(--s-5); max-width: var(--measure); }
 
@@ -270,7 +289,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
   .a-ll-dis-bar { display: flex; height: 44px; margin-top: var(--s-5); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
   .a-ll-dis-llm { background: var(--ink); }
   .a-ll-dis-old, .a-ll-sw-old { background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 7px); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
-  .a-ll-dis-k { display: flex; gap: var(--s-6); margin-top: var(--s-4); }
+  .a-ll-dis-k { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); margin-top: var(--s-4); }
+  .a-ll-sw-rest { box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
   .a-ll-dis-k dt { display: flex; align-items: center; gap: var(--s-2); font: 700 var(--fs-figure) / 1 var(--serif); letter-spacing: var(--track-head); }
   .a-ll-sw { display: inline-block; width: 16px; height: 16px; }
   .a-ll-sw-llm { background: var(--ink); }
@@ -290,14 +310,16 @@ const pad = (n: number) => String(n).padStart(2, '0')
   .a-ll-btn[hidden] { display: none; }
 
   .a-ll-b-list { list-style: none; margin: 0; padding: 0; }
-  .a-ll-b-row { display: grid; grid-template-columns: 2.6em minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1.35fr); align-items: center; column-gap: var(--s-4); min-height: 48px; padding: 6px 0; border-bottom: var(--rule-w) solid var(--rule); }
+  .a-ll-b-tag { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .a-ll-b-k { display: none; }
+  /* the first column is in px: the head and the rows set different font sizes and must share one grid */
+  .a-ll-b-row { display: grid; grid-template-columns: 40px minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1.35fr); align-items: center; column-gap: var(--s-4); min-height: 48px; padding: 6px 0; border-bottom: var(--rule-w) solid var(--rule); }
   .a-ll-b-list li:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
   .a-ll-b-head { min-height: 34px; padding: 0 0 6px; font: 400 var(--fs-plate) / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
   .a-ll-b-n { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
   .a-ll-b-t { font-size: var(--fs-small); line-height: 1.25; }
-  .a-ll-b-f, .a-ll-b-now { font: 400 var(--fs-label) / 1.35 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-ll-b-f, .a-ll-b-s { font: 400 var(--fs-label) / 1.35 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
   .a-ll-b-head .a-ll-b-t, .a-ll-b-head .a-ll-b-f { font: inherit; letter-spacing: inherit; }
-  .a-ll-b-f { opacity: 0.86; }
   .a-ll-b-s { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
   .a-ll-b-head .a-ll-b-s { justify-content: flex-start; gap: 0.6em; }
   .a-ll-b-now { font-weight: 700; }
@@ -308,8 +330,6 @@ const pad = (n: number) => String(n).padStart(2, '0')
   .is-reading .a-ll-b-now { font: 400 17px / 1 var(--raw); letter-spacing: 0.01em; color: #8a7f55; }
   .a-ll-b-cap { margin-top: var(--s-4); max-width: var(--measure); }
   .a-ll-b-cap b { color: var(--yellow); }
-
-  .a-ll figcaption { margin-top: var(--s-5); max-width: var(--measure); }
 
   @media (max-width: 1179px) {
     .a-ll { --d: min(43vw, 480px); }
@@ -322,27 +342,57 @@ const pad = (n: number) => String(n).padStart(2, '0')
     .a-ll-wall { font-size: 30px; }
   }
   @media (max-width: 599px) {
-    .a-ll { --d: min(91vw, 348px); }
-    .a-ll-card { width: calc(var(--d) * 0.69); }
-    .a-ll-q { font-size: 18px; line-height: 1.26; padding: 9px 0; }
-    .a-ll-out div { grid-template-columns: 7.4em 1fr; padding: 5px 0 4px; }
-    .a-ll-out dd { font-size: 12px; }
-    .a-ll-out div { padding: 5px 0 4px; }
-    .a-ll-meas { padding: var(--s-6) 0; gap: var(--s-6); }
-    .a-ll-rows { padding-right: 84px; }
-    .a-ll-new b { font-size: 26px; }
-    .a-ll-old b { font-size: 17px; }
-    .a-ll-old, .a-ll-new { gap: 7px; }
-    .a-ll-again { padding: var(--s-6) var(--s-4) var(--s-5); }
-    .a-ll-btn { width: 100%; justify-content: center; }
+    /* the glass keeps clear of both field edges: the field is the viewport minus 40px */
+    .a-ll { --d: min(100vw - 84px, 330px); }
+    .a-ll-stage { row-gap: var(--s-4); padding: var(--s-5) 0 var(--s-4); }
+    .a-ll-read { gap: 0; }
+    .a-ll-tape { margin-top: -20px; }
+    .a-ll-card { width: calc(var(--d) * 0.68); }
+    .a-ll-who { padding-bottom: 6px; }
+    .a-ll-q { font-size: 17px; line-height: 1.24; padding: 8px 0; }
+    .a-ll-out div { grid-template-columns: 6em 1fr; padding: 5px 0 4px; }
+    .a-ll-out dd { font-size: 12px; line-height: 1.35; }
+    /* both readings say Negative: on the phone the lens keeps the comment and the topic */
+    .a-ll-out div:last-child { display: none; }
+    .a-ll-meas { padding: var(--s-5) 0; gap: var(--s-6); }
+    .a-ll-legend { margin-top: var(--s-3); }
+    .a-ll-rows { --room: 78px; margin-top: var(--s-4); }
+    .a-ll-row { padding-top: var(--s-3); }
+    .a-ll-track { height: 48px; }
+    .a-ll-new b { font-size: 26px; padding-inline: 7px; }
+    .a-ll-old b { font-size: 17px; padding-inline: 6px 7px; }
+    .a-ll-note { margin-top: var(--s-4); }
+    .a-ll-dis-n b { font-size: 68px; }
+    .a-ll-dis-bar { height: 32px; margin-top: var(--s-4); }
+    .a-ll-dis-k { gap: var(--s-3) var(--s-5); }
+    .a-ll-dis-k dt { font-size: 26px; }
+    /* the lenient score is in the case text right under the figure */
+    .a-ll-lenient { display: none; }
+    .a-ll-again { padding: var(--s-5) var(--s-4); gap: var(--s-5); }
+    .a-ll-21 { margin-top: var(--s-4); }
+    .a-ll-21 b { font-size: 88px; }
+    .a-ll-cost-t { margin-top: var(--s-3); }
+    .a-ll-cost-s { margin-top: var(--s-3); }
+    .a-ll-btn { width: 100%; justify-content: center; margin-top: var(--s-4); }
+    .a-ll-b-tag { margin-bottom: var(--s-3); }
     .a-ll-b-head { display: none; }
     .a-ll-b-list { border-top: var(--rule-w) solid var(--rule); }
-    .a-ll-b-row { grid-template-columns: 2.2em minmax(0, 1fr); grid-template-areas: 'n t' '. f' '. s'; row-gap: 5px; column-gap: var(--s-2); padding: var(--s-3) 0; align-items: start; }
+    /* five of the ten lines, each a stacked record: a line that did not change says so once */
+    .a-ll-b-list li:nth-child(n + 6) { display: none; }
+    .a-ll-b-list li:nth-child(5) { border-bottom: var(--rule-w-strong) solid var(--fg); }
+    .a-ll-b-row { grid-template-columns: 2.2em minmax(0, 1fr); grid-template-areas: 'n t' '. f' '. s'; row-gap: 5px; column-gap: var(--s-2); min-height: 0; padding: 10px 0 11px; align-items: start; }
     .a-ll-b-n { grid-area: n; padding-top: 5px; }
     .a-ll-b-t { grid-area: t; }
     .a-ll-b-f { grid-area: f; }
-    .a-ll-b-s { grid-area: s; min-height: 22px; }
-    .a-ll-b-f::before { content: 'Run 01 '; opacity: 0.8; margin-right: 0.6em; }
+    .a-ll-b-s { grid-area: s; min-height: 22px; justify-content: flex-start; }
+    .a-ll-b-chg { margin-left: auto; }
+    .a-ll-b-k { display: inline-block; min-width: 4.6em; margin-right: 0.7em; font-weight: 400; }
+    .a-ll-b-k.a-ll-b-same { min-width: 0; }
+    .a-ll-b-fv { font-weight: 700; }
+    .is-changed .a-ll-b-fv { font-weight: 400; }
+    .a-ll-b-row:not(.is-changed) .a-ll-b-k1, .a-ll-b-row:not(.is-changed) .a-ll-b-s, .is-changed .a-ll-b-same { display: none; }
+    .is-reading .a-ll-b-f { opacity: 0.45; }
+    .a-ll-b-cap { margin-top: var(--s-3); }
   }
   @media (prefers-reduced-motion: reduce) {
     .a-ll-b-now { transition: none; }

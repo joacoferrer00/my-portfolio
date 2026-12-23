@@ -21,6 +21,10 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
     <p class="label label-mark">Split and retry, one request</p>
     <p class="b-demo-tag"><span class="plate plate-ne">Demo</span> <span class="label">Invented comments, a failure forced on purpose</span></p>
   </header>
+  <p class="b-lead">
+    Eight texts go to the model in one call. Each column is a try: a rejected answer cuts its chunk in half, and only
+    the halves that failed are sent again.
+  </p>
 
   <div class="b-grid">
     <div class="b-h b-h-n label" aria-hidden="true">No.</div>
@@ -58,9 +62,9 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
 
     {calls.map((c) => (
       <div class:list={['b-call', `b-call-${c.outcome}`, c.to === c.from && 'b-call-1']} style={`--c:${c.try};--r:${row(c.from)};--e:${row(c.to) + 1}`} data-at={c.try} aria-hidden="true">
-        <b>{c.outcome === 'ok' ? 'OK' : c.outcome === 'failed' ? c.reason : 'Rejected'}</b>
-        {c.outcome === 'rejected' && <span>{c.reason}</span>}
-        {c.detail && <span class="b-call-d">{c.detail}</span>}
+        <b class="b-call-s">{c.outcome === 'ok' ? 'OK' : c.outcome === 'failed' ? 'Failed' : 'Rejected'}</b>
+        {c.reason && <span class="b-call-why">{c.reason}{c.detail && <i>{c.detail}</i>}</span>}
+        <span class="b-call-m">Try {c.try} {c.outcome}</span>
       </div>
     ))}
   </div>
@@ -95,11 +99,12 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
 
 <style>
   .b-split { --inner: 32px; --lens-ink: rgb(20 18 11 / 0.36); padding: var(--s-6) var(--inner) var(--s-6); }
-  .b-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-5); }
+  .b-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-4); }
+  .b-lead { max-width: 40em; margin-bottom: var(--s-5); font-size: var(--fs-body); line-height: 1.4; }
   .b-demo-tag { display: flex; align-items: center; gap: var(--s-3); }
 
   /* ---------- the table: number, comment, four tries, status, topic ---------- */
-  .b-grid { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) repeat(4, 98px) 128px 186px; column-gap: 12px; }
+  .b-grid { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) repeat(4, 106px) 122px 180px; column-gap: 12px; }
   .b-items, .b-item { display: contents; }
   .b-h { grid-row: 1; align-self: end; padding-bottom: 10px; }
   .b-h-n { grid-column: 1; }
@@ -121,19 +126,26 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
 
   /* unread text: the filtered one on the bare field, the failed one still under the lens */
   .b-is-ne .b-txt { font-family: var(--raw); color: var(--tone); font-size: 22px; }
-  .b-is-failed .b-txt { font-family: var(--raw); color: var(--lens-ink); }
+  /* the failed text keeps the unread face and takes a readable ink (6.3:1 on paper): the red plate carries the state */
+  .b-is-failed .b-txt { font-family: var(--raw); color: #5a564b; }
 
   /* the wide lens: a paper panel under the chunk that was sent as one call */
   .b-lens { grid-column: 1 / 3; grid-row: 3 / 11; margin: 5px -4px 6px -14px; background: var(--paper); border-radius: 30px; box-shadow: 0 0 0 2px var(--ink), 0 14px 0 -6px rgb(20 18 11 / 0.16); z-index: 0; }
 
   /* the calls: one capsule per call, as tall as the texts it carried */
-  .b-call { grid-column: calc(var(--c) + 2); grid-row: var(--r) / var(--e); margin: 6px 0 7px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; text-align: center; font: 400 11px / 1.25 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; z-index: 1; }
-  .b-call b { font-size: var(--fs-plate); letter-spacing: var(--track-label); }
+  /* the state is a plate at the head of the capsule, the reason a 12px label on a clear ground under it: no text on the hatch */
+  .b-call { grid-column: calc(var(--c) + 2); grid-row: var(--r) / var(--e); margin: 6px 0 7px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 14px 5px 10px; text-align: center; font: 400 12px / 1.3 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; z-index: 1; }
+  .b-call-1 { justify-content: center; padding-block: 6px; }
+  .b-call-s { font-size: var(--fs-label); letter-spacing: var(--track-label); }
   .b-call-ok { background: var(--ink); color: var(--yellow); }
   .b-call-rejected { box-shadow: inset 0 0 0 1.5px var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 7px, rgb(20 18 11 / 0.1) 7px 8.5px); }
-  .b-call-rejected b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--red); }
+  .b-call-rejected .b-call-s { padding: 5px 7px 4px; background: var(--ink); color: var(--yellow); line-height: 1; }
+  .b-call-rejected .b-call-s::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--red); box-shadow: 0 0 0 1px var(--yellow); }
+  .b-call-rejected .b-call-why { padding: 4px 4px 3px; background: var(--yellow); font-weight: 700; }
+  .b-call-why i { display: block; font-style: normal; font-weight: 400; }
   .b-call-failed { background: var(--red); color: var(--paper); }
-  .b-call-d { max-width: 9em; }
+  .b-call-failed .b-call-why { font-size: var(--fs-plate); }
+  .b-call-m { display: none; }
 
   /* the same story as sentences: on the phone it is the legend, on wide screens the capsules carry it */
   .b-log { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); list-style: none; padding: 0; }
@@ -183,15 +195,15 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
   /* ---------- phone and tablet: the tries become a gutter of four bars, the sentences become the legend ---------- */
   @media (max-width: 899px) {
     .b-split { --inner: 16px; padding-block: var(--s-5); }
-    .b-grid { grid-template-columns: repeat(4, 13px) minmax(0, 1fr); column-gap: 5px; }
+    .b-grid { grid-template-columns: repeat(4, 19px) minmax(0, 1fr); column-gap: 3px; }
     .b-h-n, .b-h-st, .b-h-tp { display: none; }
-    .b-h-txt { grid-column: 5; padding-left: 18px; }
+    .b-h-txt { grid-column: 5; padding-left: 16px; }
     .b-h-try { grid-column: var(--c); }
     .b-h-w, .b-h-s { display: none; }
     .b-h-try b { font-size: 11px; }
 
     .b-items { display: contents; }
-    .b-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; grid-column: 5; grid-row: var(--r); padding: 12px 6px 13px 18px; position: relative; z-index: 1; align-items: center; }
+    .b-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; grid-column: 5; grid-row: var(--r); padding: 12px 4px 13px 16px; position: relative; z-index: 1; align-items: center; }
     .b-n, .b-txt, .b-st, .b-tp { grid-row: auto; grid-column: auto; padding: 0; align-self: center; }
     .b-n { display: none; }
     .b-txt { grid-column: 1 / -1; font-size: 18px; line-height: 1.3; }
@@ -200,11 +212,16 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
     .b-tp { grid-column: 2; }
     .b-is-ne .b-tp, .b-is-failed .b-tp { grid-column: 1 / -1; }
     .b-is-ne .b-st, .b-is-failed .b-st { grid-column: 1 / -1; }
-    .b-lens { grid-column: 5; margin: 5px -6px 6px 6px; border-radius: 22px; }
+    .b-lens { grid-column: 5; margin: 5px -6px 6px 5px; border-radius: 22px; }
 
-    .b-call { grid-column: var(--c); margin: 6px 0 7px; padding: 0; border-radius: 7px; }
+    /* each bar says which try it is and how it ended, upright, where the bar starts */
+    .b-call { grid-column: var(--c); margin: 6px 0 7px; padding: 0; border-radius: 6px; justify-content: flex-start; overflow: hidden; }
+    .b-call-1 { justify-content: flex-start; padding-block: 0; }
     .b-call > * { display: none; }
-    .b-call-rejected { background: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(20 18 11 / 0.22) 4px 5.5px); }
+    .b-call > .b-call-m { display: block; writing-mode: vertical-rl; padding: 7px 0 6px; font: 700 11.5px / 19px var(--mono); letter-spacing: 0.05em; white-space: nowrap; }
+    .b-call-rejected { box-sizing: border-box; border: 1.5px solid var(--ink); box-shadow: none; background: var(--yellow); }
+    .b-call-rejected > .b-call-m { line-height: 16px; padding-top: 6px; }
+    .b-call-rejected::after { content: ''; flex: 1; align-self: stretch; margin-top: 2px; border-top: 1px solid var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(20 18 11 / 0.3) 4px 5.5px); }
 
     .b-log { position: static; width: auto; height: auto; overflow: visible; clip-path: none; border-top: var(--rule-w) solid var(--rule); }
     .b-log li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: var(--rule-w) solid var(--rule); font-size: var(--fs-small); line-height: 1.36; }
@@ -218,7 +235,9 @@ const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`),
     .b-top { order: 0; }
     .b-go { order: 1; width: 100%; justify-content: center; min-height: 52px; margin-bottom: var(--s-4); scroll-margin-top: 12px; }
     .b-grid { order: 2; }
-    .b-say { order: 3; flex: none; margin-top: var(--s-5); min-height: 6.8em; align-content: start; }
+    /* the readout only keeps room for its longest sentence while the replay runs */
+    .b-say { order: 3; flex: none; margin-top: var(--s-4); min-height: 0; align-content: start; }
+    .b-play .b-say { min-height: 6.8em; }
     .b-log { order: 4; margin-top: var(--s-3); }
     .b-facts { order: 5; }
     .b-split figcaption { order: 6; }

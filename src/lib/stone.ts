@@ -27,14 +27,15 @@ export async function mount() {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   const hero = $('hero'), stage = $('stage'), wallEl = $('wall'), headEl = $('wall-head'), lensEl = $('lens'), slip = $('slip'), footEl = $('foot'), handle = $<HTMLButtonElement>('handle')
   const poster = lensEl.querySelector<HTMLElement>('.lens-poster')!
-  const rows = [...wallEl.querySelectorAll<HTMLElement>('.row')]
+  // the lines after the total are the next batch, unread: texture, never a record
+  const rows = [...wallEl.querySelectorAll<HTMLElement>('.row:not(.next)')]
   const N = rows.length
   /** the last line of the table is the total, not a comment */
   const SUM = N - 1
 
   await Promise.all([
     ...GRADES.map((g) => document.fonts.load(`20px ${g}`)),
-    document.fonts.load('italic 20px Redaction'), document.fonts.load('12px "Commit Mono"'), document.fonts.load('700 12px "Commit Mono"'),
+    document.fonts.load('20px "Redaction One"', '1'), document.fonts.load('italic 20px Redaction'), document.fonts.load('12px "Commit Mono"'), document.fonts.load('700 12px "Commit Mono"'),
   ])
 
   // ---------- renderer ----------
@@ -216,7 +217,7 @@ export async function mount() {
   const say = (i: number) => {
     clearTimeout(sayTimer)
     sayTimer = window.setTimeout(() => {
-      if (i === SUM) return void (record.textContent = `End of the demo batch. Every comment leaves with a status. ${tally.total} in: ${tally.labelled} labelled, ${tally.flagged} flagged and kept, ${tally.retried} on the second try. None dropped.`)
+      if (i === SUM) return void (record.textContent = `End of the demo batch. Every comment leaves with a status. ${tally.total} in: ${tally.labelled} labelled (${tally.retried} on the second try), ${tally.flagged} flagged and kept. None dropped.`)
       const r = batch[i]
       record.textContent = r.status === 'ne'
         ? `Comment ${r.id}: “${r.text}”. Not eligible, ${r.why}. Flagged and kept.`

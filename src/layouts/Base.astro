@@ -12,7 +12,7 @@ interface Props {
   /** Page title, without the site name. Omit on the home page. */
   title?: string
   description?: string
-  /** Absolute or root-relative image for link previews. */
+  /** Absolute or root-relative image for link previews, 1200x630. Defaults to the hero (public/og.png). */
   image?: string
   /** false when the page places <SiteNav /> itself (the home hero does). */
   nav?: boolean
@@ -20,7 +20,7 @@ interface Props {
   navField?: 'yellow' | 'paper' | 'ink'
   ogType?: 'website' | 'article'
 }
-const { title, description = site.description, image, nav = true, navField = 'yellow', ogType = 'website' } = Astro.props
+const { title, description = site.description, image = '/og.png', nav = true, navField = 'yellow', ogType = 'website' } = Astro.props
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.title}`
 const canonical = new URL(Astro.url.pathname, site.url).href
 const theme = { yellow: '#FFD60A', paper: '#FBF7EA', ink: '#14120B' }[navField]
@@ -41,8 +41,14 @@ const icon = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  {image && <meta property="og:image" content={new URL(image, site.url).href} />}
-  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  <meta property="og:image" content={new URL(image, site.url).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${site.name}. ${site.hero.headline}`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={new URL(image, site.url).href} />
   <link rel="preload" as="font" type="font/woff2" href={headlineFont} crossorigin />
   <slot name="head" />
 </head>

@@ -1,10 +1,11 @@
 ---
 // The pipeline. What was already there stays in pixel type on the field; what the project added is typeset on a
 // slip laid over it. Consecutive built steps share one slip, so its width is the size of the project.
-// strip: six columns on a desktop, a vertical ledger below 900px. ledger: vertical at every width.
+// strip: six columns on a wide desktop, a vertical ledger below 1240px. lead: the strip as the opening figure, with
+// the step numbers at figure size. ledger: vertical at every width. notes: a line under a step, keyed by its number.
 import type { Work } from '../../lib/work'
-interface Props { flow: Work['data']['flow']; layout?: 'strip' | 'ledger' }
-const { flow, layout = 'strip' } = Astro.props
+interface Props { flow: Work['data']['flow']; layout?: 'strip' | 'lead' | 'ledger'; notes?: Record<number, string> }
+const { flow, layout = 'strip', notes = {} } = Astro.props
 type Step = { label: string; n: number }
 const runs: { kind: 'existing' | 'built'; steps: Step[] }[] = []
 flow.forEach((s, i) => {
@@ -14,13 +15,13 @@ flow.forEach((s, i) => {
   else runs.push({ kind: s.kind, steps: [step] })
 })
 ---
-<ol class:list={['case-flow', `case-flow-${layout}`]} style={`--n:${flow.length}`}>
+<ol class:list={['case-flow', layout === 'ledger' ? 'case-flow-ledger' : 'case-flow-strip', layout === 'lead' && 'case-flow-lead']} style={`--n:${flow.length}`}>
   {runs.map((r) => (
     <li class={`case-run case-run-${r.kind}`} style={`--k:${r.steps.length}`}>
       <p class="case-run-tag"><span class:list={['plate', r.kind === 'existing' && 'plate-ne']}>{r.kind === 'built' ? 'Built' : 'Already there'}</span></p>
       <ol start={r.steps[0].n}>
         {r.steps.map((s) => (
-          <li class="case-step"><span class="case-step-n" aria-hidden="true">{String(s.n).padStart(2, '0')}</span><span class="case-step-t">{s.label}</span></li>
+          <li class="case-step"><span class="case-step-n" aria-hidden="true">{String(s.n).padStart(2, '0')}</span><span class="case-step-t">{s.label}{notes[s.n] && <small class="case-step-note">{notes[s.n]}</small>}</span></li>
         ))}
       </ol>
     </li>

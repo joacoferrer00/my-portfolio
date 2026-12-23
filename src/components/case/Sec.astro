@@ -1,0 +1,12 @@
+---
+// One section of the body: heading, text, and the number lifted into the margin when display.ts names one.
+// The margin figure repeats a number of the text, so it is hidden from assistive tech and from the phone.
+import type { Section } from './read'
+interface Props { s: Section }
+const { s } = Astro.props
+---
+<section class="case-sec">
+  <h2 set:html={s.title} />
+  <div class="prose" set:html={s.html} />
+  {s.pull && <p class={`case-pull case-pull-${s.pull.at}`} aria-hidden="true"><b>{s.pull.value}</b><span>{s.pull.label}</span></p>}
+</section>

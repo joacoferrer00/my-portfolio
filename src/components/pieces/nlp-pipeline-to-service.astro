@@ -25,6 +25,10 @@ const pos = (age: number) => `${((DAYS - age) / DAYS) * 100}%`
     <p class="label label-mark">Late arrivals, one run a day</p>
     <p class="b-lt-tag"><span class="plate plate-ne">Schematic</span> <span class="label">Invented volumes</span></p>
   </header>
+  <p class="b-lt-lead">
+    Each column is a day of surveys and each dash a comment. The frame is how far back the daily run looks: a
+    comment that arrives late inside it is picked up, one that arrives after it stays missing.
+  </p>
 
   <fieldset class="b-lt-pick">
     <legend><span class="plate">Demo</span> <span class="label label-strong">How far back the daily run looks</span></legend>
@@ -98,7 +102,7 @@ const pos = (age: number) => `${((DAYS - age) / DAYS) * 100}%`
   </dl>
 
   <figcaption class="small">
-    Each column is a day of surveys and each dash a comment. Comments keep reaching the source after their day has
+    Comments keep reaching the source after their day has
     been processed, and monthly peak days kept receiving them for weeks. The daily run compares survey ids at the
     source and the destination across its window and processes whatever is missing, so the window went from {WINDOW_FIRST} to {WINDOW_NOW} days. At the last audit two monthly peaks still had gaps, because part of the data
     reached the source after the window had closed.
@@ -111,6 +115,7 @@ const pos = (age: number) => `${((DAYS - age) / DAYS) * 100}%`
   .b-late:has(#b-lt-w1:checked) { --w: 1; }
   .b-lt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
   .b-lt-tag { display: flex; align-items: center; gap: var(--s-3); }
+  .b-lt-lead { max-width: 40em; margin-top: var(--s-4); font-size: var(--fs-body); line-height: 1.4; }
 
   /* ---------- the demo control: three radios, no script ---------- */
   .b-lt-pick { margin: var(--s-5) 0 0; padding: 0; border: 0; min-width: 0; }

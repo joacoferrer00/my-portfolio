@@ -5,14 +5,15 @@
 // Without :has() the figure shows its default state: the deviation key under the lens, exit 0.
 // Numbers that are real come from the case file (metrics, body). Keys and values are invented and say so.
 import type { Work } from '../../lib/work'
+import { metricsOf } from '../case/display'
 import Glint from './a-glint.astro'
 
 interface Props {
   entry: Work
 }
 const { entry } = Astro.props
-// "7 of 7": pilot pages with an automated parity check
-const pilot = entry.data.metrics.find((m) => /parity/.test(m.label)) ?? entry.data.metrics[0]
+const metrics = metricsOf(entry)
+const pilot = metrics.find((m) => /parity/.test(m.label)) ?? metrics[0]
 
 type Key = { id: string; key: string; orig: string; re: string; gap: string; dev?: string }
 // Invented for the figure. gap = rebuilt minus original.
@@ -56,8 +57,12 @@ const matches = keys.filter((k) => !k.dev).length
 <figure class="a-pb" data-piece={entry.id}>
   <header class="a-pb-top">
     <p class="label label-mark">The parity check, one metric, key by key</p>
-    <p class="label a-pb-ill">Illustrative keys and values, invented for this figure</p>
+    <p class="label a-pb-ill"><span class="plate plate-ne">Demo</span> Invented keys and values</p>
   </header>
+  <p class="a-pb-lead">
+    The same question, asked of the original report and of the rebuilt one. Each key has to match or carry a
+    logged deviation. One unexplained gap fails the run.
+  </p>
 
   <div class="a-pb-stage">
     <div class="a-pb-half a-pb-orig">
@@ -76,7 +81,7 @@ const matches = keys.filter((k) => !k.dev).length
     </div>
 
     <div class="a-pb-lens">
-      <Glint />
+      <Glint id="a-pb-glass" face="split" />
       {keys.map((k) => (
         <div class="a-pb-read" data-k={k.id}>
           <p class="a-pb-key">NPS · {k.key}</p>
@@ -167,15 +172,16 @@ const matches = keys.filter((k) => !k.dev).length
   </dl>
 
   <figcaption class="small">
-    One question, asked of both systems, answered key by key. The six keys and their values are invented to show the mechanism.
-    The figures under the rule are from the project.
+    The six keys and their values are invented to show the mechanism. Pick a key to put it under the lens.
+    The three figures above this caption are from the project.
   </figcaption>
 </figure>
 
 <style>
   .a-pb { --d: 470px; --hd: 112px; --tag: 26px; display: block; }
   .a-pb-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); padding-bottom: var(--s-3); }
-  .a-pb-ill { opacity: 0.86; }
+  .a-pb-ill { display: flex; align-items: center; gap: var(--s-3); }
+  .a-pb-lead { max-width: 40em; margin-bottom: var(--s-5); font-size: var(--fs-body); line-height: 1.4; }
 
   /* ---------- the stage: yellow half, paper half, one lens on the seam ---------- */
   .a-pb-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-top: var(--rule-w-strong) solid var(--fg); border-bottom: var(--rule-w-strong) solid var(--fg); }
@@ -192,10 +198,10 @@ const matches = keys.filter((k) => !k.dev).length
   .a-pb-orig .a-pb-wall span { direction: ltr; unicode-bidi: bidi-override; }
   .a-pb-new .a-pb-wall { margin-left: -5.5em; }
 
-  .a-pb-lens { position: absolute; left: 50%; top: calc(var(--hd) + (100% - var(--hd)) / 2); width: var(--d); height: var(--d); transform: translate(-50%, -50%); border-radius: 50%; background: linear-gradient(90deg, var(--yellow) 50%, var(--paper) 50%); box-shadow: 0 0 0 var(--rule-w-strong) var(--ink), 14px 26px 44px -6px rgb(74 54 0 / 0.42); }
-  /* the seam and the ground lip of the glass */
-  .a-pb-lens::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--rule-w-strong); margin-left: -0.75px; background: var(--ink); }
-  .a-pb-lens::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: var(--rule-w) solid var(--rule); pointer-events: none; }
+  /* the glass itself (body, rim, shadows, highlight) is drawn by a-glint.astro */
+  .a-pb-lens { position: absolute; left: 50%; top: calc(var(--hd) + (100% - var(--hd)) / 2); width: var(--d); height: var(--d); transform: translate(-50%, -50%); border-radius: 50%; }
+  /* the seam, from lip to lip */
+  .a-pb-lens::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 4.25%; bottom: 4.25%; width: var(--rule-w-strong); margin-left: -0.75px; background: var(--ink); }
 
   .a-pb-read { position: absolute; inset: 0; z-index: 1; display: none; grid-template-columns: 1fr 1fr; grid-template-rows: 27% auto auto 1fr; justify-items: center; }
   .a-pb-read[data-k='k4'] { display: grid; }
@@ -317,7 +323,8 @@ const matches = keys.filter((k) => !k.dev).length
     .a-pb-readout .plate { margin-left: 0; }
   }
   @media (max-width: 599px) {
-    .a-pb { --d: min(82vw, 330px); --hd: 150px; }
+    /* the glass keeps clear of both field edges: the field is the viewport minus 40px */
+    .a-pb { --d: min(100vw - 96px, 330px); --hd: 150px; }
     .a-pb-gap { font-size: 19px; }
     .a-pb-toggle { min-height: 48px; }
   }
