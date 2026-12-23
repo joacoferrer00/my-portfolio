@@ -1,0 +1,350 @@
+---
+// Piece for "llm-vs-fine-tuned-classifier": one comment under two lenses, the measured gap, and the cost.
+// Three bands: yellow (one invented comment, read by the old model and by the new one), paper (the rows of
+// `comparison`, drawn on a 0 to 1 rule, and the 717 disagreements), ink (about 21% of comments changed topic
+// set between two runs: a small invented batch that can be read again).
+// Without JavaScript the last band shows a second run with one in five changed. The script only adds "Run it again".
+// Measured numbers come from the case file: frontmatter `comparison` and the body. The rest says it is invented.
+import type { Work } from '../../lib/work'
+
+interface Props {
+  entry: Work
+}
+const { entry } = Astro.props
+const cmp = entry.data.comparison!
+const head = entry.data.metrics[0] // "0.42 to 0.72", topic F1, offline evaluation on 1,000 comments
+
+// Invented comment and labels: the kind of difference, never a real item.
+const wall = [
+  'was fine, but I waited three weeks for the part and nobody called back. The repair was fine, but I waited three',
+  'nobody called back. The repair was fine, but I waited three weeks for the part and nobody called back. The repair',
+  'three weeks for the part and nobody called back. The repair was fine, but I waited three weeks for the part and',
+  'The repair was fine, but I waited three weeks for the part and nobody called back. The repair was fine, but I waited',
+  'for the part and nobody called back. The repair was fine, but I waited three weeks for the part and nobody called',
+  'but I waited three weeks for the part and nobody called back. The repair was fine, but I waited three weeks for',
+  'called back. The repair was fine, but I waited three weeks for the part and nobody called back. The repair was',
+  'weeks for the part and nobody called back. The repair was fine, but I waited three weeks for the part and nobody',
+  'The repair was fine, but I waited three weeks for the part and nobody called back. The repair was fine, but I waited',
+  'fine, but I waited three weeks for the part and nobody called back. The repair was fine, but I waited three weeks',
+  'nobody called back. The repair was fine, but I waited three weeks for the part and nobody called back. The repair',
+  'three weeks for the part and nobody called back. The repair was fine, but I waited three weeks for the part and',
+  'for the part and nobody called back. The repair was fine, but I waited three weeks for the part and nobody called',
+  'but I waited three weeks for the part and nobody called back. The repair was fine, but I waited three weeks for',
+]
+
+// From the case body: on the 717 comments where the systems disagreed, the LLM was closer on 486, the old model on 88.
+const DIS = { total: 717, llm: 486, old: 88 }
+const share = (n: number) => `${((n / DIS.total) * 100).toFixed(2)}%`
+
+// Invented batch for the "run it again" control. `alt` is the topic set a second reading may come back with.
+const batch = [
+  { t: 'Three weeks for one part.', first: 'Wait time', alt: 'Wait time + Parts' },
+  { t: 'Nobody called me back.', first: 'Communication', alt: 'Communication + Staff' },
+  { t: 'Friendly, but the invoice was above the quote.', first: 'Staff + Price', alt: 'Price' },
+  { t: 'Two visits and the noise is still there.', first: 'Repair quality', alt: 'Repair quality + Wait time' },
+  { t: 'Booking online was easy.', first: 'Booking', alt: 'Booking + Digital' },
+  { t: 'The car came back clean.', first: 'Handover', alt: 'Handover + Staff' },
+  { t: 'They explained every line of the bill.', first: 'Communication + Price', alt: 'Communication' },
+  { t: 'No loan car, I took two buses.', first: 'Mobility', alt: 'Mobility + Wait time' },
+  { t: 'Ready a day early.', first: 'Wait time', alt: 'Wait time + Communication' },
+  { t: 'Cold coffee in the waiting room.', first: 'Facilities', alt: 'Facilities + Wait time' },
+]
+const staticChanged = new Set([2, 7]) // the end state shown without JavaScript: two of ten, one in five
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+<figure class="a-ll" data-piece={entry.id}>
+  <header class="a-ll-top">
+    <p class="label label-mark">One comment, read twice</p>
+    <p class="label a-ll-ill">Invented comment and labels, to show the kind of difference</p>
+  </header>
+
+  <!-- ---------- yellow: the same comment under two lenses ---------- -->
+  <div class="a-ll-stage field-yellow field-flush">
+    <div class="raw a-ll-wall" aria-hidden="true">{wall.map((l) => <span>{l}</span>)}</div>
+
+    <div class="a-ll-read a-ll-read-old">
+      <div class="a-ll-lens">
+        <div class="a-ll-card">
+          <p class="label a-ll-who">Before <b>{cmp.before}</b></p>
+          <p class="a-ll-q a-ll-q-old">The repair was fine, but I waited three weeks for the part and nobody called back.</p>
+          <dl class="a-ll-out">
+            <div><dt>Topic</dt><dd>Repair quality</dd></div>
+            <div><dt>Sentiment</dt><dd>Negative</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="a-ll-tape"><span class="plate plate-lg plate-ne">One broad topic</span></p>
+    </div>
+
+    <div class="a-ll-read a-ll-read-new">
+      <div class="a-ll-lens">
+        <div class="a-ll-card">
+          <p class="label a-ll-who">After <b>{cmp.after}</b></p>
+          <p class="a-ll-q">The repair was fine, but I <span class="evidence">waited three weeks for the part</span> and <span class="evidence">nobody called back</span>.</p>
+          <dl class="a-ll-out">
+            <div><dt>Topic</dt><dd>Wait time<br />Communication</dd></div>
+            <div><dt>Sentiment</dt><dd>Negative</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="a-ll-tape"><span class="plate plate-lg">The two detailed topics</span></p>
+    </div>
+  </div>
+
+  <!-- ---------- paper: the measured gap ---------- -->
+  <div class="a-ll-meas">
+    <div class="a-ll-chart">
+      <p class="label label-mark">Measured: {head.label}</p>
+      <p class="a-ll-legend">
+        <span><i class="a-ll-dot a-ll-dot-old" aria-hidden="true"></i>{cmp.before}</span>
+        <span><i class="a-ll-dot a-ll-dot-new" aria-hidden="true"></i>{cmp.after}</span>
+      </p>
+      <div class="a-ll-rows">
+        {cmp.rows.map((r) => (
+          <div class="a-ll-row" style={`--b:${r.before};--a:${r.after}`}>
+            <p class="a-ll-row-l">{r.label}</p>
+            <div class="a-ll-track">
+              <span class="a-ll-bar" aria-hidden="true"></span>
+              <span class="a-ll-old"><i class="a-ll-dot a-ll-dot-old" aria-hidden="true"></i><b><span class="sr-only">{cmp.before}: </span>{r.before}</b></span>
+              <span class="a-ll-new"><i class="a-ll-dot a-ll-dot-new" aria-hidden="true"></i><b><span class="sr-only">{cmp.after}: </span>{r.after}</b></span>
+            </div>
+          </div>
+        ))}
+        <div class="a-ll-axis label" aria-hidden="true"><span>0</span><span>0.5</span><span>1</span></div>
+      </div>
+      <p class="small a-ll-note">{cmp.note}</p>
+    </div>
+
+    <div class="a-ll-dis">
+      <p class="label label-mark">Where the two disagreed</p>
+      <p class="a-ll-dis-n"><b>{DIS.total}</b><span class="small">comments got different labels from the two systems. Closer to the reference:</span></p>
+      <div class="a-ll-dis-bar" aria-hidden="true">
+        <span class="a-ll-dis-llm" style={`width:${share(DIS.llm)}`}></span>
+        <span class="a-ll-dis-old" style={`width:${share(DIS.old)}`}></span>
+      </div>
+      <dl class="a-ll-dis-k">
+        <div><dt><i class="a-ll-sw a-ll-sw-llm" aria-hidden="true"></i>{DIS.llm}</dt><dd class="small">the LLM</dd></div>
+        <div><dt><i class="a-ll-sw a-ll-sw-old" aria-hidden="true"></i>{DIS.old}</dt><dd class="small">the old model</dd></div>
+      </dl>
+      <p class="small">The gain also holds under a lenient score that groups neighbouring labels: 0.48 to 0.78.</p>
+    </div>
+  </div>
+
+  <!-- ---------- ink: what got worse ---------- -->
+  <div class="a-ll-again field-ink field-flush">
+    <div class="a-ll-cost">
+      <p class="label label-mark">What got worse: determinism</p>
+      <p class="a-ll-21"><span class="label">About</span><b>21%</b></p>
+      <p class="a-ll-cost-t">of comments got a different topic set between two runs on the same file.</p>
+      <p class="small a-ll-cost-s">Where results go to a database, comments that already have a label are skipped.</p>
+      <button type="button" class="a-ll-btn" data-a-rerun hidden>Run it again</button>
+    </div>
+
+    <div class="a-ll-batch">
+      <div class="a-ll-b-row a-ll-b-head" aria-hidden="true">
+        <span class="a-ll-b-n">No.</span>
+        <span class="a-ll-b-t">Invented batch</span>
+        <span class="a-ll-b-f">Run 01</span>
+        <span class="a-ll-b-s">Run <span data-a-run>02</span></span>
+      </div>
+      <ol class="a-ll-b-list">
+        {batch.map((b, i) => (
+          <li class:list={['a-ll-b-row', staticChanged.has(i) && 'is-changed']} data-a-row data-first={b.first} data-alt={b.alt}>
+            <span class="a-ll-b-n" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="a-ll-b-t">{b.t}</span>
+            <span class="a-ll-b-f"><span class="sr-only">first run: </span>{b.first}</span>
+            <span class="a-ll-b-s"><span class="sr-only">this run: </span><span class="a-ll-b-now" data-a-now>{staticChanged.has(i) ? b.alt : b.first}</span><span class="plate a-ll-b-chg">Changed</span></span>
+          </li>
+        ))}
+      </ol>
+      <p class="small a-ll-b-cap" aria-live="polite">
+        Run <span data-a-run>02</span> against run 01: <b data-a-pct>20%</b> of this invented batch changed topic set.
+        The measured share on the real file was about 21%. Each new run changes a different one in five or so.
+      </p>
+    </div>
+  </div>
+
+  <figcaption class="small">
+    Top: an invented comment, to show what a broad label and two detailed ones look like. Middle: the offline evaluation.
+    Bottom: the price of the switch, on ten invented lines.
+  </figcaption>
+</figure>
+
+<script>
+  // "Run it again": re-reads the invented batch. Each line comes back with another topic set with p = 0.21,
+  // redrawn until between one and four lines changed, so the batch never reads as 0% or as half.
+  const root = document.querySelector<HTMLElement>('.a-ll-again')
+  const btn = root?.querySelector<HTMLButtonElement>('[data-a-rerun]')
+  if (root && btn) {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-a-row]')]
+    const runs = root.querySelectorAll<HTMLElement>('[data-a-run]')
+    const pct = root.querySelector<HTMLElement>('[data-a-pct]')!
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    let run = 2
+    let busy = false
+    btn.hidden = false
+    const settle = (row: HTMLElement, changed: boolean) => {
+      row.querySelector<HTMLElement>('[data-a-now]')!.textContent = (changed ? row.dataset.alt : row.dataset.first) ?? ''
+      row.classList.toggle('is-changed', changed)
+      row.classList.remove('is-reading')
+    }
+    btn.addEventListener('click', () => {
+      if (busy) return
+      busy = true
+      run += 1
+      let flips: boolean[] = []
+      let n = 0
+      do {
+        flips = rows.map(() => Math.random() < 0.21)
+        n = flips.filter(Boolean).length
+      } while (n < 1 || n > 4)
+      const done = () => {
+        runs.forEach((el) => (el.textContent = String(run).padStart(2, '0')))
+        pct.textContent = `${Math.round((n / rows.length) * 100)}%`
+        busy = false
+      }
+      if (still.matches) {
+        rows.forEach((row, i) => settle(row, flips[i]))
+        done()
+        return
+      }
+      rows.forEach((row, i) => {
+        row.classList.remove('is-changed')
+        row.classList.add('is-reading')
+        setTimeout(() => settle(row, flips[i]), 260 + i * 90)
+      })
+      setTimeout(done, 300 + rows.length * 90)
+    })
+  }
+</script>
+
+<style>
+  .a-ll { --d: 480px; display: block; }
+  .a-ll-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); padding-bottom: var(--s-3); }
+  .a-ll-ill { opacity: 0.86; }
+
+  /* ---------- yellow ---------- */
+  .a-ll-stage { position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; padding: var(--s-7) 0 var(--s-6); border-top: var(--rule-w-strong) solid var(--ink); }
+  .a-ll-wall { position: absolute; inset: 0; padding-top: 6px; font-size: 40px; line-height: 1.38; white-space: nowrap; }
+  .a-ll-wall span { display: block; }
+  .a-ll-read { position: relative; display: grid; justify-items: center; gap: var(--s-4); }
+  .a-ll-lens { position: relative; width: var(--d); height: var(--d); border-radius: 50%; background: var(--paper); color: var(--ink); display: grid; place-items: center; box-shadow: 0 0 0 var(--rule-w-strong) var(--ink), 14px 26px 44px -6px rgb(74 54 0 / 0.45); --ev-bg: var(--yellow); --ev-fg: var(--ink); --ev-line: transparent; --rule: var(--rule-ink); }
+  .a-ll-lens::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: var(--rule-w) solid var(--rule-ink); pointer-events: none; }
+  .a-ll-card { width: calc(var(--d) * 0.67); }
+  .a-ll-who { padding-bottom: var(--s-2); border-bottom: var(--rule-w-strong) solid var(--ink); }
+  .a-ll-who b { margin-left: 0.6em; }
+  .a-ll-q { padding: var(--s-4) 0 var(--s-4); font-size: clamp(18px, calc(var(--d) * 0.058), 28px); line-height: 1.28; }
+  /* the old reading: the same words, half resolved */
+  .a-ll-q-old { font-family: var(--raw-50); }
+  .a-ll-out { border-top: var(--rule-w) solid var(--rule-ink); }
+  .a-ll-out div { display: grid; grid-template-columns: 8.2em 1fr; align-items: baseline; padding: 9px 0 8px; border-bottom: var(--rule-w) solid var(--rule-ink); }
+  .a-ll-out dt { font: 400 var(--fs-plate) / 1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-ll-out dd { font: 700 14px / 1.45 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-ll-tape .plate-ne { background: var(--yellow); }
+
+  /* ---------- paper ---------- */
+  .a-ll-meas { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-7) var(--s-8); padding: var(--s-7) 0; border-top: var(--rule-w-strong) solid var(--ink); }
+  .a-ll-legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-4); font-size: var(--fs-small); }
+  .a-ll-legend span { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .a-ll-dot { flex: none; display: inline-block; width: 18px; height: 18px; border-radius: 50%; }
+  .a-ll-dot-old { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+  .a-ll-dot-new { background: var(--ink); }
+  .a-ll-rows { position: relative; margin-top: var(--s-5); padding-right: 104px; }
+  .a-ll-row { padding-top: var(--s-4); border-top: var(--rule-w) solid var(--rule); }
+  .a-ll-row-l { font-weight: 700; font-size: var(--fs-body); line-height: 1.2; }
+  .a-ll-track { position: relative; height: 76px; background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat; }
+  /* the gain, drawn with the highlighter */
+  .a-ll-bar { position: absolute; top: 50%; left: calc(var(--b) * 100%); width: calc((var(--a) - var(--b)) * 100%); height: 26px; margin-top: -13px; background: var(--yellow); }
+  .a-ll-old, .a-ll-new { position: absolute; top: 50%; display: flex; align-items: center; gap: 10px; transform: translateY(-50%); white-space: nowrap; }
+  .a-ll-old { right: calc(100% - var(--b) * 100% - 9px); flex-direction: row-reverse; }
+  .a-ll-new { left: calc(var(--a) * 100% - 9px); }
+  .a-ll-old b { font: 400 var(--fs-body) / 1 var(--serif); }
+  .a-ll-new b { font: 700 var(--fs-figure) / 1 var(--serif); letter-spacing: var(--track-head); }
+  .a-ll-axis { display: flex; justify-content: space-between; padding-top: var(--s-2); border-top: var(--rule-w-strong) solid var(--ink); }
+  .a-ll-axis span:nth-child(2) { transform: translateX(-0.5ch); }
+  .a-ll-note { margin-top: var(--s-5); max-width: var(--measure); }
+
+  .a-ll-dis-n { display: flex; align-items: flex-end; gap: var(--s-4); margin-top: var(--s-4); }
+  .a-ll-dis-n b { font: 700 clamp(72px, 7.4vw, 112px) / 0.82 var(--serif); letter-spacing: -0.035em; }
+  .a-ll-dis-n .small { max-width: 13em; }
+  .a-ll-dis-bar { display: flex; height: 44px; margin-top: var(--s-5); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
+  .a-ll-dis-llm { background: var(--ink); }
+  .a-ll-dis-old, .a-ll-sw-old { background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 7px); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
+  .a-ll-dis-k { display: flex; gap: var(--s-6); margin-top: var(--s-4); }
+  .a-ll-dis-k dt { display: flex; align-items: center; gap: var(--s-2); font: 700 var(--fs-figure) / 1 var(--serif); letter-spacing: var(--track-head); }
+  .a-ll-sw { display: inline-block; width: 16px; height: 16px; }
+  .a-ll-sw-llm { background: var(--ink); }
+  .a-ll-dis-k dd { margin-top: var(--s-1); }
+  .a-ll-dis > .small { margin-top: var(--s-5); max-width: 22em; padding-top: var(--s-3); border-top: var(--rule-w) solid var(--rule); }
+
+  /* ---------- ink ---------- */
+  .a-ll-again { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: var(--s-6) var(--s-7); padding: var(--s-7) var(--s-6) var(--s-6); }
+  .a-ll-21 { margin-top: var(--s-5); color: var(--yellow); }
+  .a-ll-21 .label { display: block; margin-bottom: var(--s-2); }
+  .a-ll-21 b { display: block; font: 700 clamp(104px, 12.5vw, 196px) / 0.8 var(--serif); letter-spacing: -0.045em; margin-left: -0.04em; }
+  .a-ll-cost-t { margin-top: var(--s-4); max-width: 16em; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.3; }
+  .a-ll-cost-s { margin-top: var(--s-4); max-width: 20em; }
+  .a-ll-btn { display: inline-flex; align-items: center; min-height: 52px; margin-top: var(--s-5); padding: 0 var(--s-5); border: 0; border-radius: 0; background: var(--yellow); color: var(--ink); font: 700 14px / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; cursor: pointer; }
+  .a-ll-btn:hover { background: var(--paper); }
+  .a-ll-btn:focus-visible { outline: 2.5px solid var(--paper); outline-offset: 3px; }
+  .a-ll-btn[hidden] { display: none; }
+
+  .a-ll-b-list { list-style: none; margin: 0; padding: 0; }
+  .a-ll-b-row { display: grid; grid-template-columns: 2.6em minmax(0, 1.25fr) minmax(0, 0.9fr) minmax(0, 1.35fr); align-items: center; column-gap: var(--s-4); min-height: 48px; padding: 6px 0; border-bottom: var(--rule-w) solid var(--rule); }
+  .a-ll-b-list li:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
+  .a-ll-b-head { min-height: 34px; padding: 0 0 6px; font: 400 var(--fs-plate) / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-ll-b-n { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
+  .a-ll-b-t { font-size: var(--fs-small); line-height: 1.25; }
+  .a-ll-b-f, .a-ll-b-now { font: 400 var(--fs-label) / 1.35 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-ll-b-head .a-ll-b-t, .a-ll-b-head .a-ll-b-f { font: inherit; letter-spacing: inherit; }
+  .a-ll-b-f { opacity: 0.86; }
+  .a-ll-b-s { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .a-ll-b-head .a-ll-b-s { justify-content: flex-start; gap: 0.6em; }
+  .a-ll-b-now { font-weight: 700; }
+  .a-ll-b-chg { visibility: hidden; }
+  .is-changed .a-ll-b-chg { visibility: visible; }
+  .is-changed .a-ll-b-now { background: var(--yellow); color: var(--ink); padding: 4px 6px 3px; margin: -4px -6px -3px; }
+  /* while a line is being read again it goes back to raw */
+  .is-reading .a-ll-b-now { font: 400 17px / 1 var(--raw); letter-spacing: 0.01em; color: #8a7f55; }
+  .a-ll-b-cap { margin-top: var(--s-4); max-width: var(--measure); }
+  .a-ll-b-cap b { color: var(--yellow); }
+
+  .a-ll figcaption { margin-top: var(--s-5); max-width: var(--measure); }
+
+  @media (max-width: 1179px) {
+    .a-ll { --d: min(43vw, 480px); }
+    .a-ll-meas { grid-template-columns: 1fr; }
+    .a-ll-again { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 899px) {
+    .a-ll { --d: min(86vw, 440px); }
+    .a-ll-stage { grid-template-columns: 1fr; row-gap: var(--s-6); padding: var(--s-6) 0; }
+    .a-ll-wall { font-size: 30px; }
+  }
+  @media (max-width: 599px) {
+    .a-ll { --d: min(91vw, 348px); }
+    .a-ll-card { width: calc(var(--d) * 0.69); }
+    .a-ll-q { font-size: 18px; line-height: 1.26; padding: 9px 0; }
+    .a-ll-out div { grid-template-columns: 7.4em 1fr; padding: 5px 0 4px; }
+    .a-ll-out dd { font-size: 12px; }
+    .a-ll-out div { padding: 5px 0 4px; }
+    .a-ll-meas { padding: var(--s-6) 0; gap: var(--s-6); }
+    .a-ll-rows { padding-right: 84px; }
+    .a-ll-new b { font-size: 26px; }
+    .a-ll-old b { font-size: 17px; }
+    .a-ll-old, .a-ll-new { gap: 7px; }
+    .a-ll-again { padding: var(--s-6) var(--s-4) var(--s-5); }
+    .a-ll-btn { width: 100%; justify-content: center; }
+    .a-ll-b-head { display: none; }
+    .a-ll-b-list { border-top: var(--rule-w) solid var(--rule); }
+    .a-ll-b-row { grid-template-columns: 2.2em minmax(0, 1fr); grid-template-areas: 'n t' '. f' '. s'; row-gap: 5px; column-gap: var(--s-2); padding: var(--s-3) 0; align-items: start; }
+    .a-ll-b-n { grid-area: n; padding-top: 5px; }
+    .a-ll-b-t { grid-area: t; }
+    .a-ll-b-f { grid-area: f; }
+    .a-ll-b-s { grid-area: s; min-height: 22px; }
+    .a-ll-b-f::before { content: 'Run 01 '; opacity: 0.8; margin-right: 0.6em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a-ll-b-now { transition: none; }
+  }
+</style>

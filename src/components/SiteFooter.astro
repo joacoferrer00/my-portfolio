@@ -1,0 +1,24 @@
+---
+// The closing band: the address at poster size, then the three places to read more, as ruled rows.
+// Rendered by Base.astro on every page. #contact is the nav's Contact target. Styles: .site-foot in base.css.
+import site from '../../content/site.json'
+
+const { email, linkedin, github, resume } = site.links
+const rows = [
+  { label: 'LinkedIn', href: linkedin, where: 'linkedin.com' },
+  { label: 'GitHub', href: github, where: 'github.com' },
+  { label: 'Resume', href: resume, where: 'PDF' },
+]
+---
+<footer class="site-foot field-ink" id="contact">
+  <div class="wrap">
+    <p class="label label-mark">Contact</p>
+    <a class="sf-mail" href={`mailto:${email}`}>{email}</a>
+    <ul class="ruled sf-links">
+      {rows.map((r) => (
+        <li><a href={r.href} rel="noopener"><b>{r.label}</b><span class="label">{r.where}</span></a></li>
+      ))}
+    </ul>
+    <p class="sf-end"><span class="plate">End</span><span class="label">{site.name}. {site.title}</span></p>
+  </div>
+</footer>

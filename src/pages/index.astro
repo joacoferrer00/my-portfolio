@@ -3,9 +3,12 @@ import { getImage } from 'astro:assets'
 import site from '../../content/site.json'
 import { batch, rawLine, statusLabel, tally } from '../data/records'
 import { OPEN_ROW } from '../lib/optics'
-import '../styles/fonts.css'
+import Base from '../layouts/Base.astro'
+import SiteNav from '../components/SiteNav.astro'
+import WorkIndex from '../components/home/WorkIndex.astro'
+import About from '../components/home/About.astro'
+// after Base, so the hero's rules come later in the cascade than the shared ones
 import '../styles/hero.css'
-import headlineFont from '@fontsource/redaction/files/redaction-latin-700-normal.woff2?url'
 import posterWide from '../assets/stone-wide.png'
 import posterMid from '../assets/stone-mid.png'
 import posterTall from '../assets/stone-tall.png'
@@ -42,18 +45,8 @@ batch.slice(0, OPEN_ROW + 1).forEach((r) => (r.status === 'ne' ? counts.ne++ : c
 const pad = (n: number) => String(n).padStart(2, '0')
 const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} flagged and kept, ${tally.retried} on the second try. None dropped.`
 ---
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{site.name}: {site.title}</title>
-  <meta name="description" content={site.description} />
-  <meta name="theme-color" content="#FFD60A" />
-  <link rel="icon" href="data:," />
-  <link rel="preload" as="font" type="font/woff2" href={headlineFont} crossorigin />
-</head>
-<body>
-  <main>
+{/* The hero carries the nav itself (SiteNav with the hero's .top class), so Base does not print one. */}
+<Base nav={false}>
     <section class="hero" id="hero" style={`--rows:${batch.length + 1};--open:${OPEN_ROW}`}>
       {/* The wall is texture: a raw export nobody is meant to read. The record under the stone is available as text below. */}
       <div class="wall" id="wall" aria-hidden="true">
@@ -80,10 +73,7 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
 
       <div class="stage" id="stage">
         <div class="wall-head" id="wall-head" aria-hidden="true"><span>Status</span><span class="wh-tp">Topic</span><span class="wh-sn">Sentiment</span><span class="wh-tx">Comment, as written</span><span class="wh-count">Demo batch, read <b class="js-read">{pad(OPEN_ROW + 1)}</b> of {tally.total}</span></div>
-        <header class="top">
-          <a class="name" href="/">{site.name}</a>
-          <nav aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-        </header>
+        <SiteNav class="top" />
 
         <div class="slip" id="slip">
           <p class="title">{site.title}</p>
@@ -127,12 +117,8 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
       </div>
     </section>
 
-    <section class="stub" id="work">
-      <p class="stub-k">Next on the page</p>
-      <h2>Selected work, with the numbers and how they were measured.</h2>
-      <p>This prototype stops at the hero. The case studies, the role split and the limits of each project come after this point.</p>
-    </section>
-  </main>
+    <WorkIndex />
+    <About />
 
   <script>
     // The page is complete without this: the stone is a still, the wall is typeset and the sentence is on screen.
@@ -164,5 +150,4 @@ const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} fla
     document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
     void lens
   </script>
-</body>
-</html>
+</Base>

@@ -1,6 +1,6 @@
 # CLAUDE.md: portfolio
 
-Public portfolio of Joaquin Ferrer, live at https://joaquin-ferrer-portfolio.vercel.app. Static site, no backend.
+Public portfolio of Joaquin Ferrer, live at https://joaquin-ferrer-portfolio.vercel.app. Static Astro site, no backend.
 Vercel deploys `master` to production on every push and builds a preview for every other branch.
 
 **Audience:** a technical hiring manager in the EU or US, in English. Small-business clients are served by
@@ -13,6 +13,12 @@ https://mesura.consulting, so nothing here sells consulting.
   already there, `kind: built` is part of the project), optional `comparison` and `links`, `confidential` (prints the
   client-work note).
 - `content/site.json`: name, title, hero copy, links, bio, experience, education. `content/joaquin.png`: the photo.
+- `src/`: Astro static site, three.js for the hero lens. `src/pages/index.astro` is the home page (hero, work index,
+  about), `src/pages/work/[slug].astro` renders every case, `src/components/pieces/` holds the figure of each
+  featured case (registered in `pieces/index.ts`), `src/components/home/index-lines.ts` holds the one-line problem
+  and key figure per case: the build throws if a case has no entry there.
+- `src/styles/tokens.css` and `base.css` are the design system; `.design/build/SYSTEM.md` documents it locally.
+- `blender/` and `scripts/compress.mjs`, `scripts/fonts.mjs`: the asset pipeline of the lens (mesh, light map, fonts).
 - `scripts/check-content.mjs`: the public-copy guard. Client names are stored as hashes.
 - `.design/` (git-ignored): research reports, captures, hero prototypes and review rounds of the redesign.
 - Positioning and verified facts are defined in the private sibling repo `career-os`
@@ -49,5 +55,6 @@ The bar:
 
 ```bash
 node scripts/check-content.mjs   # client names, job-search phrases, em-dashes
-# none yet for types and build: the new stack is not chosen. Add its typecheck and build here when it lands.
+npm run check                    # astro check, types
+npm run build
 ```

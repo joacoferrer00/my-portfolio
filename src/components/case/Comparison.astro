@@ -1,0 +1,23 @@
+---
+// Before and after on one 0 to 1 scale, for a case with comparison data and no piece of its own.
+// The number is always printed; the bar only repeats it.
+import type { Work } from '../../lib/work'
+interface Props { comparison: NonNullable<Work['data']['comparison']> }
+const { comparison: c } = Astro.props
+const max = Math.max(1, ...c.rows.flatMap((r) => [r.before, r.after]))
+---
+<figure class="case-cmp">
+  <table>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Before: {c.before}</th><th scope="col">After: {c.after}</th></tr></thead>
+    <tbody>
+      {c.rows.map((r) => (
+        <tr>
+          <th scope="row">{r.label}</th>
+          <td data-label={c.before} class="case-cmp-b" style={`--v:${r.before / max}`}><b>{r.before}</b><i aria-hidden="true"></i></td>
+          <td data-label={c.after} class="case-cmp-a" style={`--v:${r.after / max}`}><b>{r.after}</b><i aria-hidden="true"></i></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <figcaption class="small">{c.note ?? `${c.before} against ${c.after}.`}</figcaption>
+</figure>

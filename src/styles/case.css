@@ -1,0 +1,191 @@
+/* Case study pages. Every class is prefixed case-. The arrangement is chosen in components/case/read.ts. */
+.case { --c-h1: clamp(39px, 6.1vw, 92px); --unread: #5f4b00; /* pixel type that still has to be read: 5.9:1 on yellow */ overflow-x: clip; }
+.case .wrap { position: relative; }
+
+/* ---------- header ---------- */
+.case-head { padding-top: var(--s-7); padding-bottom: var(--s-7); }
+.case-head h1 { margin-top: var(--s-4); font-size: var(--c-h1); line-height: 0.97; max-width: 12.5em; }
+.case-sum { margin-top: var(--s-5); max-width: 32em; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; }
+
+/* wall: the case's own copy, unread, and a slip laid over it that runs into the next band */
+.case-head-wall { padding-top: clamp(96px, 17vh, 170px); padding-bottom: 0; overflow: hidden; }
+.case-wall { position: absolute; inset: 0 0 auto; }
+.case-wall p { font-size: 33px; line-height: 58px; height: 58px; white-space: nowrap; border-bottom: 1px solid var(--rule); padding-left: 8px; }
+.case-head-wall .case-title { background: var(--paper); margin-left: calc(var(--pad) * -1); padding: var(--s-6) var(--s-7) var(--s-7) var(--pad); width: min(1090px, 82vw); }
+
+/* poster: the first number is the picture */
+.case-head-poster .case-poster { margin-top: var(--s-7); border-top: 1.5px solid var(--fg); padding-top: var(--s-5); display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4) var(--s-6); }
+.case-poster .figure-lg { font-size: clamp(64px, 14.6vw, 216px); line-height: 0.8; letter-spacing: -0.045em; margin-left: -0.03em; }
+.case-cap { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.35; max-width: 15em; }
+
+/* split: title left, ledger right, on paper */
+.case-head-split .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s-7) clamp(40px, 6vw, 96px); align-items: end; }
+.case-head-split h1 { font-size: clamp(39px, 5.2vw, 78px); }
+
+/* resolve: three lines step from raw to read, the title is the fourth */
+.case-head-resolve { padding-top: 0; }
+.case-steps { margin: 0 calc(var(--pad) * -1); overflow: hidden; border-top: 1px solid var(--rule); }
+.case-steps p { padding: 0 var(--pad); font-size: clamp(34px, 5.4vw, 80px); line-height: 1.32; white-space: nowrap; border-bottom: 1px solid var(--rule); letter-spacing: -0.02em; }
+.case-steps p + p { color: #9a7a00; }
+.case-steps p + p + p { color: #7d6300; }
+.case-head-resolve .wrap { padding-top: var(--s-6); }
+
+/* open: public work, on ink */
+.case-head-open { padding-bottom: var(--s-8); }
+.case-head-open h1 { color: var(--yellow); }
+
+/* ---------- numbers ---------- */
+.case-numbers { padding-block: var(--s-6) var(--s-7); }
+.case-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) clamp(32px, 5vw, 80px); }
+.case-metrics-one { grid-template-columns: 1fr; }
+.case-metrics dt { font: 700 clamp(48px, 6.4vw, 100px) / 0.95 var(--serif); letter-spacing: -0.035em; white-space: nowrap; }
+.case-metrics dd { margin-top: var(--s-3); font-size: clamp(18px, 1.4vw, 20px); line-height: 1.38; max-width: 22em; }
+.case-metrics > div { border-top: 1.5px solid var(--fg); padding-top: var(--s-4); }
+.case-metrics-one > div { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3) var(--s-6); }
+.case-metrics-one dt { font-size: clamp(48px, 10vw, 150px); }
+.field-ink .case-metrics dt { color: var(--yellow); }
+.case-facts .case-metrics { margin-top: var(--s-7); }
+
+/* ---------- facts ---------- */
+.case-facts { padding-block: var(--s-7); }
+.case-facts .wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 clamp(40px, 6vw, 96px); align-items: start; }
+.case-facts .case-metrics { grid-column: 1 / -1; }
+.case-is-split .case-facts .case-role { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s-5) clamp(40px, 6vw, 96px); }
+.case-is-split .case-role > div + div { margin-top: 0; }
+.case-role dd { margin-top: var(--s-3); font-size: clamp(21px, 1.95vw, 28px); line-height: 1.32; max-width: 28em; text-wrap: pretty; }
+.case-role > div + div { margin-top: var(--s-5); }
+.case-role-others dd { font-size: 19px; line-height: 1.45; max-width: 34em; }
+.case-ledger .ruled th { width: 9.6em; white-space: nowrap; vertical-align: top; padding-top: 15px; }
+.case-ledger .ruled td { padding-block: 10px; line-height: 1.38; }
+.case-client { margin-top: var(--s-4); }
+.case-client .label { margin-right: 0.4em; }
+
+.case-role .case-role-short { font-size: clamp(48px, 6.4vw, 100px); font-weight: 700; line-height: 0.95; letter-spacing: -0.035em; }
+
+/* ---------- flow ---------- */
+.case-pipe { padding-block: var(--s-7) var(--s-8); }
+.case-pipe .case-flow { margin-top: var(--s-6); }
+.case-flow, .case-flow ol { list-style: none; padding: 0; margin: 0; }
+.case-run { position: relative; }
+.case-step { position: relative; }
+.case-step-n { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
+.case-run-built { background: var(--paper); color: var(--ink); --rule: var(--rule-ink); --plate-bg: var(--ink); --plate-fg: var(--yellow); }
+.case-run-built .case-step-t { font-weight: 700; letter-spacing: -0.01em; }
+.case-run-existing .case-step-t { font-family: var(--raw-50); color: var(--unread); }
+.field-ink .case-run-built { background: var(--yellow); }
+.field-ink .case-run-existing .case-step-t { color: #b9ae86; }
+
+@media (min-width: 900px) {
+  .case-metrics-one > div { flex-wrap: nowrap; }
+  .case-flow-strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border-block: 1px solid var(--rule); margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
+  .case-flow-strip .case-run { grid-column: span var(--k); padding-block: var(--s-5) var(--s-6); }
+  .case-flow-strip .case-run-built { margin-block: -20px; padding-block: calc(var(--s-5) + 20px) calc(var(--s-6) + 20px); }
+  .case-flow-strip .case-run > ol { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); margin-top: var(--s-6); }
+  .case-flow-strip .case-run-tag { padding-left: 18px; }
+  .case-flow-strip .case-step { padding: 0 14px 0 18px; border-left: 1px solid var(--rule); min-height: 150px; }
+  .case-flow-strip .case-run-existing .case-step, .case-flow-strip .case-run-built .case-step:first-child { border-left-color: transparent; }
+  .case-flow-strip .case-step-t { display: block; margin-top: var(--s-4); font-size: clamp(19px, 1.75vw, 25px); line-height: 1.16; }
+  .case-flow-strip .case-run-existing:first-child .case-run-tag, .case-flow-strip .case-run-existing:first-child .case-step { padding-left: 0; }
+}
+/* the vertical ledger */
+.case-flow-ledger .case-run { padding: var(--s-4) var(--s-4) var(--s-2); }
+.case-flow-ledger .case-step { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--rule); }
+.case-flow-ledger ol { margin-top: var(--s-3); }
+.case-flow-ledger .case-step-t { font-size: 20px; line-height: 1.2; }
+@media (max-width: 899px) {
+  .case-flow-strip .case-run { padding: var(--s-4) 0 var(--s-2); }
+  .case-flow-strip .case-run-built { margin-inline: calc(var(--pad) * -1 + 8px); padding-inline: calc(var(--pad) - 8px); }
+  .case-flow-strip .case-run > ol { margin-top: var(--s-3); }
+  .case-flow-strip .case-step { display: grid; grid-template-columns: 38px 1fr; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .case-flow-strip .case-step-t { font-size: 22px; line-height: 1.18; }
+}
+
+/* ---------- comparison ---------- */
+.case-cmp table { width: 100%; table-layout: fixed; /* both bar columns must share one scale */ border-collapse: collapse; border-bottom: 1.5px solid var(--fg); }
+.case-cmp th, .case-cmp td { text-align: left; vertical-align: bottom; padding: 16px 32px 16px 0; border-top: 1px solid var(--rule); }
+.case-cmp thead th { border-top: 0; font: 400 var(--fs-label) / 1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+.case-cmp tbody th { font: 700 var(--fs-h3) / 1.15 var(--serif); width: 30%; }
+.case-cmp b { display: block; font: 400 clamp(36px, 4.6vw, 66px) / 1 var(--serif); letter-spacing: -0.03em; }
+.case-cmp-a b { font-weight: 700; }
+.case-cmp i { display: block; margin-top: 10px; height: 14px; width: 100%; background: linear-gradient(var(--fill), var(--fill)) no-repeat 0 0 / calc(var(--v) * 100%) 100%; box-shadow: inset 0 -1px 0 var(--rule); }
+.case-cmp-b { --fill: var(--tone-paper); }
+.case-cmp-a { --fill: var(--yellow); }
+.case-cmp figcaption { margin-top: var(--s-4); max-width: var(--measure); }
+
+/* ---------- piece ---------- */
+.case-piece { padding-block: 0 var(--s-5); }
+
+/* ---------- reading ---------- */
+.case .prose { max-width: 33em; text-wrap: pretty; }
+.case .prose ul { list-style: none; padding: 0; }
+.case .prose li { padding: 15px 0 16px; border-top: 1px solid var(--rule); margin: 0; }
+.case .prose li:last-child { border-bottom: 1px solid var(--rule); }
+.case-read { padding-block: var(--s-8); }
+.case-sec + .case-sec { margin-top: var(--s-7); }
+.case-sec h2 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.06; }
+.case-sec .prose { margin-top: var(--s-4); }
+@media (min-width: 900px) {
+  /* heads hang in the margin, the text keeps its measure */
+  .case-read:not(.case-read-aside) .case-sec, .case-honest .case-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0 clamp(32px, 4vw, 64px); }
+  .case-read:not(.case-read-aside) .case-sec .prose, .case-honest .case-sec .prose { margin-top: 0; }
+  .case-read:not(.case-read-aside) .case-sec h2 { max-width: 9em; }
+  .case-read-aside .wrap { display: grid; grid-template-columns: minmax(0, 33em) minmax(300px, 420px); justify-content: space-between; gap: 0 56px; align-items: start; }
+  .case-aside { position: sticky; top: 24px; }
+}
+.case-aside { padding: var(--s-5) var(--s-4) var(--s-4); }
+.case-aside > h2 { margin-bottom: var(--s-3); }
+
+/* what it cannot do, at a larger size than what it can */
+.case-honest { padding-block: var(--s-7); }
+.case-honest h2 { font-size: clamp(38px, 5.2vw, 78px); line-height: 0.96; letter-spacing: -0.03em; }
+.case-honest .prose { font-size: clamp(19px, 1.65vw, 23px); line-height: 1.46; max-width: 31em; }
+
+/* ---------- buttons ---------- */
+.case-links { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.case-links a, .case-btn { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px; background: var(--plate-bg); color: var(--plate-fg); font: 700 13px / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; text-decoration: none; box-shadow: inset 0 0 0 2px var(--plate-bg); }
+.case-links a:hover, .case-links a:focus-visible, .case-btn:hover, .case-btn:focus-visible { background: transparent; color: var(--fg); }
+
+/* ---------- next ---------- the next case is still unread; pointing at it resolves the type */
+.case-next { padding-block: var(--s-7); }
+.case-next-a { display: block; margin-top: var(--s-4); text-decoration: none; font: 400 var(--c-h1) / 1 var(--raw-50); letter-spacing: -0.02em; max-width: 13em; min-height: 48px; text-wrap: balance; }
+.case-next-a:hover, .case-next-a:focus-visible { font-family: var(--serif); }
+.case-next-sum { margin-top: var(--s-4); max-width: 32em; }
+.case-next .case-btn { margin-top: var(--s-6); }
+
+/* ---------- tablet and phone ---------- */
+@media (max-width: 899px) {
+  .case-head-split .wrap, .case-facts .wrap, .case-is-split .case-facts .case-role { grid-template-columns: minmax(0, 1fr); }
+  .case-facts .case-role + .case-ledger { margin-top: var(--s-6); }
+  .case-read-aside { padding-top: 0; }
+  .case-read-aside .wrap { display: flex; flex-direction: column; }
+  .case-aside { order: -1; margin: 0 calc(var(--pad) * -1) var(--s-7); padding-inline: var(--pad); }
+  .case-aside .case-run-existing { padding-inline: 0; }
+  .case-aside .case-run-built { margin-inline: calc(var(--pad) * -1 + 8px); padding-inline: calc(var(--pad) - 8px); }
+  .case-honest .case-sec .prose { margin-top: var(--s-4); }
+}
+@media (max-width: 599px) {
+  .case-head { padding-top: var(--s-5); }
+  .case-head-wall { padding-top: 132px; }
+  .case-head-resolve { padding-top: 0; }
+  .case-wall p { font-size: 25px; line-height: 44px; height: 44px; }
+  .case-head-wall .case-title { width: auto; margin-right: 8px; padding: var(--s-5) var(--s-4) var(--s-6) var(--pad); }
+  .case-metrics { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .case-role-others dd { font-size: 17px; }
+  .case-ledger .ruled th { display: block; width: auto; height: auto; padding: 0 0 2px; }
+  .case-ledger .ruled td { padding-block: 0; }
+  .case-read { padding-block: var(--s-7); }
+  .case-cmp td::before { margin-bottom: 6px; }
+  .case-cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .case-cmp tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .case-cmp tbody th { grid-column: 1 / -1; width: auto; }
+  .case-cmp th, .case-cmp td { border: 0; padding: 6px 0; }
+  .case-cmp td::before { content: attr(data-label); display: block; min-height: 2.6em; font: 400 var(--fs-plate) / 1.3 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+}
+
+/* the built slip is laid down as the strip scrolls in */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .case-flow-strip .case-run-built { animation: case-lay linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    @keyframes case-lay { from { transform: translateY(44px) rotate(-0.7deg); } to { transform: none; } }
+  }
+}

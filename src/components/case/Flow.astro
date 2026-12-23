@@ -1,0 +1,28 @@
+---
+// The pipeline. What was already there stays in pixel type on the field; what the project added is typeset on a
+// slip laid over it. Consecutive built steps share one slip, so its width is the size of the project.
+// strip: six columns on a desktop, a vertical ledger below 900px. ledger: vertical at every width.
+import type { Work } from '../../lib/work'
+interface Props { flow: Work['data']['flow']; layout?: 'strip' | 'ledger' }
+const { flow, layout = 'strip' } = Astro.props
+type Step = { label: string; n: number }
+const runs: { kind: 'existing' | 'built'; steps: Step[] }[] = []
+flow.forEach((s, i) => {
+  const step = { label: s.label, n: i + 1 }
+  const last = runs.at(-1)
+  if (last?.kind === s.kind) last.steps.push(step)
+  else runs.push({ kind: s.kind, steps: [step] })
+})
+---
+<ol class:list={['case-flow', `case-flow-${layout}`]} style={`--n:${flow.length}`}>
+  {runs.map((r) => (
+    <li class={`case-run case-run-${r.kind}`} style={`--k:${r.steps.length}`}>
+      <p class="case-run-tag"><span class:list={['plate', r.kind === 'existing' && 'plate-ne']}>{r.kind === 'built' ? 'Built' : 'Already there'}</span></p>
+      <ol start={r.steps[0].n}>
+        {r.steps.map((s) => (
+          <li class="case-step"><span class="case-step-n" aria-hidden="true">{String(s.n).padStart(2, '0')}</span><span class="case-step-t">{s.label}</span></li>
+        ))}
+      </ol>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,57 @@
+---
+// The page shell: head, meta, fonts, skip link, nav, <main>, footer. Contract in .design/build/SYSTEM.md.
+import site from '../../content/site.json'
+import '../styles/fonts.css'
+import '../styles/tokens.css'
+import '../styles/base.css'
+import SiteNav from '../components/SiteNav.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import headlineFont from '@fontsource/redaction/files/redaction-latin-700-normal.woff2?url'
+
+interface Props {
+  /** Page title, without the site name. Omit on the home page. */
+  title?: string
+  description?: string
+  /** Absolute or root-relative image for link previews. */
+  image?: string
+  /** false when the page places <SiteNav /> itself (the home hero does). */
+  nav?: boolean
+  /** The field the nav sits on, so it joins the first band of the page. */
+  navField?: 'yellow' | 'paper' | 'ink'
+  ogType?: 'website' | 'article'
+}
+const { title, description = site.description, image, nav = true, navField = 'yellow', ogType = 'website' } = Astro.props
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name}: ${site.title}`
+const canonical = new URL(Astro.url.pathname, site.url).href
+const theme = { yellow: '#FFD60A', paper: '#FBF7EA', ink: '#14120B' }[navField]
+const icon = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='#FFD60A'/><rect x='5' y='10' width='22' height='12' fill='#14120B'/></svg>")}`
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content={theme} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href={icon} />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+  <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  <link rel="preload" as="font" type="font/woff2" href={headlineFont} crossorigin />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {nav && <SiteNav field={navField} />}
+  <main id="main">
+    <slot />
+  </main>
+  <SiteFooter />
+</body>
+</html>

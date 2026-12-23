@@ -1,0 +1,107 @@
+---
+// The work index: the hero's wall, continued. Every case is a line that arrives as its problem, in raw type, and
+// is read into a record: title, one figure with its condition, status.
+// Orders 1 to 4 are specimen lines on an ink band, the other seven are rows of one ruled table on paper.
+// Without JavaScript, on touch screens and under reduced motion every line is already read. With a mouse the
+// lines below the reading line stay raw until the page reaches them, or until they are hovered or focused.
+import { allWork, workHref } from '../../lib/work'
+import { indexLine } from './index-lines'
+import '../../styles/home.css'
+
+const work = (await allWork()).map((w) => ({ w, href: workHref(w), ...indexLine(w) }))
+const specimens = work.filter(({ w }) => w.data.featured)
+const rows = work.filter(({ w }) => !w.data.featured)
+const total = String(work.length).padStart(2, '0')
+---
+<section class="field-ink wi" id="work" aria-labelledby="wi-h">
+  <div class="wrap">
+    <header class="wi-head">
+      <p class="label label-mark">Work ledger</p>
+      <h2 class="wi-h" id="wi-h"><span><b>{work.length}</b> problems in.</span> <span><b>{work.length}</b> records out.</span></h2>
+      <p class="wi-intro">Each line arrives as the problem and is read into a record: what I built, one figure, and the condition it was measured under.</p>
+    </header>
+
+    <div class="wi-cols label" aria-hidden="true"><span>No.</span><span>Record</span><span>Key figure, with its condition</span></div>
+    <ol class="wi-specs">
+      {specimens.map(({ w, href, no, problem, figure, plate, live }) => (
+        <li>
+          <a class="wi-row wi-spec" href={href}>
+            <span class="wi-no"><b>{no}</b><i>/{total}</i></span>
+            <span class="wi-raw" aria-hidden="true">{problem}</span>
+            <div class="wi-body">
+              <p class="wi-cap">{problem}</p>
+              <h3 class="wi-title"><span class="wi-ink">{w.data.title}</span></h3>
+              <p class="wi-meta"><span class:list={['plate', live ? 'plate-ok' : 'plate-ne']}>{plate}</span><span class="label">{w.data.period}</span></p>
+              <p class="wi-status">{w.data.status}</p>
+            </div>
+            <div class="wi-fig">
+              <p class="wi-num">{figure.value}</p>
+              <p class="wi-cond">{figure.label}</p>
+              <p class="wi-go label" aria-hidden="true">Read the record <span>&rarr;</span></p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="field-paper wi wi-more" aria-labelledby="wi-more-h">
+  <div class="wrap">
+    <h3 class="label label-mark" id="wi-more-h">Records {rows[0].no} to {rows[rows.length - 1].no}</h3>
+    <div class="wi-thead label" aria-hidden="true"><span>No.</span><span>Record</span><span class="wi-ctx">Context</span><span>Period</span><span>Status</span><span>Key figure</span></div>
+    <ol class="wi-table">
+      {rows.map(({ w, href, no, problem, figure, plate, live }) => (
+        <li>
+          <a class="wi-row wi-tr" href={href}>
+            <span class="wi-no"><b>{no}</b></span>
+            <span class="wi-raw" aria-hidden="true">{problem}</span>
+            <div class="wi-rec">
+              <p class="wi-cap">{problem}</p>
+              <h4 class="wi-title"><span class="wi-ink">{w.data.title}</span></h4>
+            </div>
+            <p class="wi-ctx">{w.data.context}</p>
+            <p class="wi-per label">{w.data.period}</p>
+            <p class="wi-st"><span class:list={['plate', live ? 'plate-ok' : 'plate-ne']}>{plate}</span></p>
+            <p class="wi-kf"><b>{figure.value}</b> <span>{figure.label}</span></p>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="wi-end"><span class="plate">End</span><span class="label">{work.length} of {work.length} listed. Every figure keeps the condition it was measured under.</span></p>
+  </div>
+</section>
+
+<script>
+  // Reading order. Lines the page has not reached yet stay raw, and are read as they cross a line at 72% of the
+  // viewport, or the moment they are hovered or focused. Once read, a line stays read.
+  const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)')
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
+  const rows = [...document.querySelectorAll<HTMLElement>('.wi-row')]
+  if (rows.length && fine.matches && !calm.matches) {
+    let unread = rows
+    const read = (el: Element) => el.classList.add('is-read')
+    // also catches lines a jump (an anchor, a restored scroll position) has already carried past the line
+    const pass = () => {
+      const line = innerHeight * 0.72
+      unread = unread.filter((el) => (el.getBoundingClientRect().top < line ? (read(el), false) : !el.classList.contains('is-read')))
+      if (!unread.length) removeEventListener('scroll', onScroll)
+    }
+    let queued = false
+    const onScroll = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(() => ((queued = false), pass()))
+    }
+    pass()
+    unread.forEach((el) => {
+      el.addEventListener('pointerenter', () => read(el), { once: true })
+      el.addEventListener('focusin', () => read(el), { once: true })
+    })
+    addEventListener('scroll', onScroll, { passive: true })
+    addEventListener('resize', onScroll, { passive: true })
+    // the grades a line steps through while it is read
+    ;['100', '70', '50', '35', '20'].forEach((g) => document.fonts?.load(`400 24px "Redaction ${g}"`))
+    document.documentElement.classList.add('wi-live')
+  }
+</script>

@@ -1,0 +1,327 @@
+---
+// Piece for "power-bi-to-custom-reports": a split lens. One key, asked of both systems, read side by side.
+// The left half is the original report (yellow, its logic unread), the right half the rebuilt one (paper).
+// No script: the key under the lens is a radio group and the deviation note is a checkbox, both driven by :has().
+// Without :has() the figure shows its default state: the deviation key under the lens, exit 0.
+// Numbers that are real come from the case file (metrics, body). Keys and values are invented and say so.
+import type { Work } from '../../lib/work'
+import Glint from './a-glint.astro'
+
+interface Props {
+  entry: Work
+}
+const { entry } = Astro.props
+// "7 of 7": pilot pages with an automated parity check
+const pilot = entry.data.metrics.find((m) => /parity/.test(m.label)) ?? entry.data.metrics[0]
+
+type Key = { id: string; key: string; orig: string; re: string; gap: string; dev?: string }
+// Invented for the figure. gap = rebuilt minus original.
+const keys: Key[] = [
+  { id: 'k1', key: 'Market A · May', orig: '41.8', re: '41.8', gap: '0.0' },
+  { id: 'k2', key: 'Market A · Jun', orig: '43.2', re: '43.2', gap: '0.0' },
+  { id: 'k3', key: 'Market B · May', orig: '37.5', re: '37.5', gap: '0.0' },
+  { id: 'k4', key: 'Market B · Jun', orig: '44.6', re: '43.1', gap: '-1.5', dev: '01' },
+  { id: 'k5', key: 'Market C · May', orig: '52.0', re: '52.0', gap: '0.0' },
+  { id: 'k6', key: 'Market C · Jun', orig: '49.4', re: '49.4', gap: '0.0' },
+]
+const dax = [
+  'NPS := DIVIDE ( [Promoters] - [Detractors], [Responses] ) * 100',
+  'CALCULATE ( [NPS], USERELATIONSHIP ( Dates[Day], Answers[Closed] ) )',
+  'SUMMARIZECOLUMNS ( Markets[Name], Dates[Month], "NPS", [NPS] )',
+  'VAR _cut = TODAY () - 3 RETURN FILTER ( Answers, Answers[Closed] <= _cut )',
+  'EVALUATE TOPN ( 500, ADDCOLUMNS ( VALUES ( Markets[Name] ), "n", [Responses] ) )',
+  'IF ( ISBLANK ( [Responses] ), BLANK (), [Promoters] / [Responses] )',
+  'TREATAS ( { "May", "Jun" }, Dates[Month] ) , REMOVEFILTERS ( Sites )',
+  'NPS := DIVIDE ( [Promoters] - [Detractors], [Responses] ) * 100',
+  'CALCULATE ( [NPS], USERELATIONSHIP ( Dates[Day], Answers[Closed] ) )',
+  'SUMMARIZECOLUMNS ( Markets[Name], Dates[Month], "NPS", [NPS] )',
+  'VAR _cut = TODAY () - 3 RETURN FILTER ( Answers, Answers[Closed] <= _cut )',
+]
+const sql = [
+  'by market, month order by market, month limit 500;',
+  'select market, month, 100.0 * (promoters - detractors) / responses',
+  'from metric_nps(p_from, p_to, p_filters) where closed_on <= current_date - 3',
+  'create function metric_nps(p_from date, p_to date, p_filters jsonb)',
+  'returns table (market text, month date, promoters int, detractors int)',
+  'count(*) filter (where score >= 9) as promoters, count(*) as responses',
+  'group by market, month order by market, month limit 500;',
+  'select market, month, 100.0 * (promoters - detractors) / responses',
+  'from metric_nps(p_from, p_to, p_filters) where closed_on <= current_date - 3',
+  'create function metric_nps(p_from date, p_to date, p_filters jsonb)',
+  'returns table (market text, month date, promoters int, detractors int)',
+]
+const pad = (n: number) => String(n).padStart(2, '0')
+const matches = keys.filter((k) => !k.dev).length
+---
+<figure class="a-pb" data-piece={entry.id}>
+  <header class="a-pb-top">
+    <p class="label label-mark">The parity check, one metric, key by key</p>
+    <p class="label a-pb-ill">Illustrative keys and values, invented for this figure</p>
+  </header>
+
+  <div class="a-pb-stage">
+    <div class="a-pb-half a-pb-orig">
+      <div class="a-pb-hd">
+        <p class="label label-strong">Original report <span class="plate plate-ne">Existing</span></p>
+        <p class="a-pb-how">A DAX query on the published Power BI model.</p>
+      </div>
+      <div class="raw a-pb-wall" aria-hidden="true">{dax.map((l) => <span>{l}</span>)}</div>
+    </div>
+    <div class="a-pb-half a-pb-new">
+      <div class="a-pb-hd">
+        <p class="label label-strong">Rebuilt report <span class="plate">Built</span></p>
+        <p class="a-pb-how">The SQL functions the pages call, on Postgres.</p>
+      </div>
+      <div class="raw a-pb-wall" aria-hidden="true">{sql.map((l) => <span>{l}</span>)}</div>
+    </div>
+
+    <div class="a-pb-lens">
+      <Glint />
+      {keys.map((k) => (
+        <div class="a-pb-read" data-k={k.id}>
+          <p class="a-pb-key">NPS · {k.key}</p>
+          <p class="a-pb-side a-pb-l"><span class="label">DAX says</span><b>{k.orig}</b></p>
+          <p class="a-pb-side a-pb-r"><span class="label">SQL says</span><b>{k.re}</b></p>
+          {k.dev ? (
+            <>
+              <p class="a-pb-gap a-pb-gap-dev"><span>Gap</span> {k.gap}</p>
+              <p class="a-pb-st a-pb-logged"><span class="plate plate-ne plate-lg">Logged as {k.gap}</span></p>
+              <p class="a-pb-st a-pb-unlogged"><span class="plate plate-failed plate-lg">Unexplained</span></p>
+              <span class="a-pb-tag a-pb-tag-lens a-pb-logged" aria-label={`Deviation ${k.dev}`}>{k.dev}</span>
+            </>
+          ) : (
+            <>
+              <p class="a-pb-gap"><span>Gap</span> {k.gap}</p>
+              <p class="a-pb-st"><span class="plate plate-ok plate-lg">OK</span></p>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <fieldset class="a-pb-keys">
+    <legend class="sr-only">Put a key under the lens</legend>
+    <div class="a-pb-row a-pb-head" aria-hidden="true">
+      <span class="a-pb-c-key">Key: NPS by market and month</span>
+      <span class="a-pb-c-orig">Original</span>
+      <span class="a-pb-c-gap">Gap</span>
+      <span class="a-pb-c-new">Rebuilt</span>
+      <span class="a-pb-c-st">Status</span>
+    </div>
+    {keys.map((k) => (
+      <label class:list={['a-pb-row', k.dev && 'a-pb-row-dev']}>
+        <span class="a-pb-c-key"><input class="a-pb-pick" type="radio" name="a-pb-key" id={`a-pb-${k.id}`} checked={!!k.dev} /><i aria-hidden="true"></i><span>{k.key}</span></span>
+        <span class="a-pb-c-orig" data-label="Original"><span class="sr-only">original </span>{k.orig}</span>
+        <span class="a-pb-c-gap" data-label="Gap"><span class="sr-only">gap </span>{k.gap}</span>
+        <span class="a-pb-c-new" data-label="Rebuilt"><span class="sr-only">rebuilt </span>{k.re}</span>
+        <span class="a-pb-c-st">
+          {k.dev ? (
+            <>
+              <span class="a-pb-logged"><span class="a-pb-tag">{k.dev}</span><span class="plate plate-ne">Explained</span></span>
+              <span class="a-pb-unlogged"><span class="plate plate-failed">Unexplained</span></span>
+            </>
+          ) : (
+            <span class="plate plate-ok">OK</span>
+          )}
+        </span>
+      </label>
+    ))}
+  </fieldset>
+
+  <div class="a-pb-run">
+    <p class="label a-pb-readout a-pb-logged">
+      Keys compared <b>{pad(keys.length)}</b> <span>Match <b>{pad(matches)}</b></span> <span>Explained <b>01</b></span> <span>Unexplained <b>00</b></span>
+      <span class="plate plate-ok">Exit 0</span>
+    </p>
+    <p class="label a-pb-readout a-pb-unlogged">
+      Keys compared <b>{pad(keys.length)}</b> <span>Match <b>{pad(matches)}</b></span> <span>Explained <b>00</b></span> <span>Unexplained <b>01</b></span>
+      <span class="plate plate-failed">Exit 1</span>
+    </p>
+  </div>
+
+  <div class="a-pb-dev">
+    <div class="a-pb-dev-n">
+      <p class="a-pb-dev-k"><span class="a-pb-tag a-pb-tag-lg">01</span><span class="label label-strong">Documented deviation</span></p>
+      <label class="a-pb-toggle">
+        <input type="checkbox" id="a-pb-unlog" />
+        <span class="a-pb-logged">Delete the note for deviation 01</span>
+        <span class="a-pb-unlogged">Log deviation 01 again</span>
+      </label>
+      <p class="small a-pb-logged">With the note in place, the run ends clean: exit 0.</p>
+      <p class="small a-pb-unlogged">No note, no pass. The tool exits with an error on any gap that nobody has explained.</p>
+    </div>
+    <div class="a-pb-dev-t">
+      <p>
+        Some numbers in the original were wrong: a join duplicated rows, and one year was loaded twice. Each was fixed in the
+        rebuilt report and logged as a numbered deviation with its expected gap, so the check compares against the intended
+        result. The key above stands for one of them.
+      </p>
+    </div>
+  </div>
+
+  <dl class="a-pb-facts">
+    <div><dt class="figure">{pilot.value}</dt><dd class="small">{pilot.label}.</dd></div>
+    <div><dt class="figure">3 days</dt><dd class="small">behind: the default cut-off. Late survey answers reach the two systems at different times, so it compares settled data.</dd></div>
+    <div><dt class="figure">By hand</dt><dd class="small">It needs live access to both systems, so it sits outside CI, and it samples filter combinations instead of covering all of them.</dd></div>
+  </dl>
+
+  <figcaption class="small">
+    One question, asked of both systems, answered key by key. The six keys and their values are invented to show the mechanism.
+    The figures under the rule are from the project.
+  </figcaption>
+</figure>
+
+<style>
+  .a-pb { --d: 470px; --hd: 112px; --tag: 26px; display: block; }
+  .a-pb-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); padding-bottom: var(--s-3); }
+  .a-pb-ill { opacity: 0.86; }
+
+  /* ---------- the stage: yellow half, paper half, one lens on the seam ---------- */
+  .a-pb-stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-top: var(--rule-w-strong) solid var(--fg); border-bottom: var(--rule-w-strong) solid var(--fg); }
+  .a-pb-half { position: relative; min-height: 640px; overflow: hidden; }
+  .a-pb-orig { background: var(--yellow); --raw-tone: var(--tone); }
+  .a-pb-new { background: var(--paper); --raw-tone: var(--tone-paper); }
+  .a-pb-hd { height: var(--hd); padding: var(--s-4) var(--s-5) 0; border-bottom: var(--rule-w) solid var(--rule); }
+  .a-pb-orig .a-pb-hd { padding-left: var(--s-5); }
+  .a-pb-hd .plate { margin-left: var(--s-3); }
+  .a-pb-how { margin-top: var(--s-3); font-size: var(--fs-small); line-height: 1.3; max-width: 24em; }
+  .a-pb-wall { padding-top: var(--s-4); font-size: 30px; line-height: 1.6; white-space: nowrap; }
+  .a-pb-wall span { display: block; }
+  .a-pb-orig .a-pb-wall { direction: rtl; text-align: right; padding-right: var(--s-4); }
+  .a-pb-orig .a-pb-wall span { direction: ltr; unicode-bidi: bidi-override; }
+  .a-pb-new .a-pb-wall { margin-left: -5.5em; }
+
+  .a-pb-lens { position: absolute; left: 50%; top: calc(var(--hd) + (100% - var(--hd)) / 2); width: var(--d); height: var(--d); transform: translate(-50%, -50%); border-radius: 50%; background: linear-gradient(90deg, var(--yellow) 50%, var(--paper) 50%); box-shadow: 0 0 0 var(--rule-w-strong) var(--ink), 14px 26px 44px -6px rgb(74 54 0 / 0.42); }
+  /* the seam and the ground lip of the glass */
+  .a-pb-lens::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--rule-w-strong); margin-left: -0.75px; background: var(--ink); }
+  .a-pb-lens::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: var(--rule-w) solid var(--rule); pointer-events: none; }
+
+  .a-pb-read { position: absolute; inset: 0; z-index: 1; display: none; grid-template-columns: 1fr 1fr; grid-template-rows: 27% auto auto 1fr; justify-items: center; }
+  .a-pb-read[data-k='k4'] { display: grid; }
+  .a-pb-key { grid-column: 1 / -1; align-self: end; padding: 7px 10px 6px; background: var(--ink); color: var(--yellow); font: 700 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; white-space: nowrap; }
+  .a-pb-side { padding-top: calc(var(--d) * 0.066); }
+  .a-pb-side .label { display: block; }
+  .a-pb-side b { display: block; margin-top: 6px; font: 700 calc(var(--d) * 0.185) / 0.9 var(--serif); letter-spacing: -0.035em; }
+  .a-pb-l { justify-self: end; text-align: right; padding-right: calc(var(--d) * 0.05); }
+  .a-pb-r { justify-self: start; padding-left: calc(var(--d) * 0.05); }
+  .a-pb-gap { grid-column: 1 / -1; margin-top: calc(var(--d) * 0.05); padding: 6px 12px 5px; background: var(--paper); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); font: 700 22px / 1 var(--serif); white-space: nowrap; }
+  .a-pb-gap span { font: 400 var(--fs-plate) / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; margin-right: 6px; vertical-align: 0.2em; }
+  .a-pb-gap-dev { background: var(--red); color: var(--paper); box-shadow: none; }
+  .a-pb-st { grid-column: 1 / -1; align-self: start; margin-top: var(--s-3); }
+  .a-pb-st .plate-ne { background: var(--paper); }
+
+  /* the red numbered tag: a proofreader's mark */
+  .a-pb-tag { display: inline-grid; place-items: center; width: var(--tag); height: var(--tag); border-radius: 50%; background: var(--red); color: var(--paper); font: 700 var(--fs-plate) / 1 var(--mono); letter-spacing: 0; vertical-align: middle; }
+  .a-pb-tag-lg { --tag: 44px; font-size: 15px; }
+  .a-pb-tag-lens { --tag: calc(var(--d) * 0.14); position: absolute; right: 7.5%; top: 9%; font-size: calc(var(--d) * 0.045); box-shadow: 0 0 0 3px var(--paper); }
+
+  /* ---------- the keys ---------- */
+  .a-pb-keys { margin: 0; padding: 0; border: 0; min-width: 0; position: relative; }
+  /* the seam runs on through the table */
+  .a-pb-keys::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--rule-w); background: var(--rule); pointer-events: none; }
+  .a-pb-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 132px 124px 132px minmax(0, 1fr); align-items: center; min-height: 58px; border-bottom: var(--rule-w) solid var(--rule); cursor: pointer; }
+  .a-pb-row:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
+  .a-pb-head { min-height: 40px; cursor: default; font: 400 var(--fs-plate) / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-pb-c-key { display: flex; align-items: center; gap: var(--s-3); padding-left: var(--s-3); font: 700 var(--fs-label) / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .a-pb-head .a-pb-c-key { font-weight: 400; padding-left: 0; }
+  .a-pb-pick { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .a-pb-c-key i { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 var(--rule-w-strong) var(--ink); }
+  .a-pb-pick:checked + i { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .a-pb-c-orig, .a-pb-c-new { font: 700 26px / 1 var(--serif); letter-spacing: var(--track-head); }
+  .a-pb-head .a-pb-c-orig, .a-pb-head .a-pb-c-new, .a-pb-head .a-pb-c-gap { font: inherit; letter-spacing: inherit; }
+  .a-pb-c-orig { text-align: right; padding-right: var(--s-5); }
+  .a-pb-c-new { padding-left: var(--s-5); }
+  .a-pb-c-gap { justify-self: center; position: relative; padding: 4px 8px; background: var(--bg); font: 400 var(--fs-small) / 1 var(--serif); }
+  .a-pb-row-dev .a-pb-c-gap { background: var(--red); color: var(--paper); font-weight: 700; }
+  .a-pb-c-st { justify-self: end; padding-right: var(--s-3); display: flex; align-items: center; }
+  .a-pb-head .a-pb-c-st { padding-right: 0; }
+  .a-pb-c-st .a-pb-tag { flex: none; margin-right: var(--s-2); }
+  .a-pb-c-st .a-pb-logged { display: flex; align-items: center; white-space: nowrap; }
+  /* the row under the lens */
+  .a-pb-row:has(.a-pb-pick:checked) { background: var(--yellow); }
+  .a-pb-row:has(.a-pb-pick:checked) .a-pb-c-gap { background: var(--paper); box-shadow: inset 0 0 0 var(--rule-w) var(--ink); }
+  .a-pb-row-dev:has(.a-pb-pick:checked) .a-pb-c-gap { background: var(--red); box-shadow: none; }
+  .a-pb-row:has(.a-pb-pick:focus-visible) { outline: 2.5px solid var(--fg); outline-offset: -3px; }
+  @media (hover: hover) {
+    .a-pb-row:not(.a-pb-head):hover .a-pb-c-key span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  }
+
+  /* which key is under the lens */
+  .a-pb:has(.a-pb-pick:checked) .a-pb-read { display: none; }
+  .a-pb:has(#a-pb-k1:checked) .a-pb-read[data-k='k1'],
+  .a-pb:has(#a-pb-k2:checked) .a-pb-read[data-k='k2'],
+  .a-pb:has(#a-pb-k3:checked) .a-pb-read[data-k='k3'],
+  .a-pb:has(#a-pb-k4:checked) .a-pb-read[data-k='k4'],
+  .a-pb:has(#a-pb-k5:checked) .a-pb-read[data-k='k5'],
+  .a-pb:has(#a-pb-k6:checked) .a-pb-read[data-k='k6'] { display: grid; animation: a-pb-in var(--t) var(--out); }
+  @keyframes a-pb-in { from { opacity: 0; transform: scale(1.06); } }
+
+  /* the note: logged, or deleted */
+  .a-pb .a-pb-unlogged { display: none; }
+  .a-pb:has(#a-pb-unlog:checked) .a-pb-logged { display: none; }
+  .a-pb:has(#a-pb-unlog:checked) p.a-pb-unlogged { display: block; }
+  .a-pb:has(#a-pb-unlog:checked) span.a-pb-unlogged { display: inline; }
+  .a-pb:has(#a-pb-unlog:checked) .a-pb-c-st .a-pb-unlogged { display: flex; }
+
+  .a-pb-run { padding: var(--s-4) 0 0; }
+  .a-pb-readout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
+  .a-pb:has(#a-pb-unlog:checked) p.a-pb-readout.a-pb-unlogged { display: flex; }
+  .a-pb-readout b { font-weight: 700; }
+  .a-pb-readout .plate { margin-left: auto; font-size: 13px; padding: 7px 10px 6px; }
+
+  .a-pb-dev { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4) 0; margin-top: var(--s-6); padding-top: var(--s-4); border-top: var(--rule-w) solid var(--rule); }
+  .a-pb-dev-n { align-self: start; padding-right: var(--s-5); }
+  .a-pb-dev-k { display: flex; align-items: center; gap: var(--s-3); }
+  .a-pb-dev-t { max-width: var(--measure); padding-left: var(--s-5); }
+  .a-pb-dev-n .small { margin-top: var(--s-3); max-width: 24em; }
+  .a-pb-toggle { position: relative; display: inline-flex; align-items: center; min-height: 46px; margin-top: var(--s-4); padding: 0 var(--s-4); background: var(--ink); color: var(--yellow); font: 700 13px / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; cursor: pointer; }
+  .a-pb-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .a-pb-toggle:has(input:focus-visible) { outline: 2.5px solid var(--fg); outline-offset: 3px; }
+  .a-pb-toggle:has(input:checked) { background: none; color: var(--fg); box-shadow: inset 0 0 0 var(--rule-w-strong) var(--fg); }
+  @supports not selector(:has(*)) {
+    .a-pb-toggle { display: none; }
+  }
+
+  .a-pb-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) var(--s-7); margin-top: var(--s-7); padding-top: var(--s-4); border-top: var(--rule-w-strong) solid var(--fg); }
+  .a-pb-facts dt { font-size: clamp(36px, 3.6vw, 52px); }
+  .a-pb-facts dd { margin-top: var(--s-3); max-width: 24em; }
+  .a-pb figcaption { margin-top: var(--s-6); max-width: var(--measure); }
+
+  @media (max-width: 1179px) {
+    .a-pb { --d: 420px; }
+    .a-pb-row { grid-template-columns: minmax(0, 1fr) 112px 104px 112px minmax(0, 1fr); }
+  }
+  @media (max-width: 899px) {
+    .a-pb { --d: min(76vw, 400px); --hd: 128px; }
+    .a-pb-half { min-height: calc(var(--hd) + var(--d) + 96px); }
+    .a-pb-hd { padding: var(--s-3) var(--s-3) 0; }
+    .a-pb-hd .plate { display: table; margin: var(--s-2) 0 0; }
+    .a-pb-wall { font-size: 24px; }
+    .a-pb-keys::before { display: none; }
+    .a-pb-row { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: 'key key st' 'orig gap new'; row-gap: var(--s-2); padding: var(--s-3) var(--s-2) var(--s-3); }
+    .a-pb-head { display: none; }
+    .a-pb-c-key { grid-area: key; padding-left: 0; }
+    .a-pb-c-st { grid-area: st; padding-right: 0; }
+    .a-pb-c-orig { grid-area: orig; text-align: left; padding: 0 0 0 30px; }
+    .a-pb-c-gap { grid-area: gap; justify-self: start; }
+    .a-pb-c-new { grid-area: new; padding: 0; }
+    .a-pb-c-orig::before, .a-pb-c-gap::before, .a-pb-c-new::before { content: attr(data-label); display: block; margin-bottom: 4px; font: 400 var(--fs-plate) / 1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+    .a-pb-c-gap { padding: 0; background: none; font-size: 26px; line-height: 1; }
+    .a-pb-row-dev .a-pb-c-gap { background: none; color: var(--red); }
+    .a-pb-row:has(.a-pb-pick:checked) .a-pb-c-gap { background: none; box-shadow: none; }
+    .a-pb-row-dev:has(.a-pb-pick:checked) .a-pb-c-gap { background: none; color: var(--ink); }
+    .a-pb-dev { grid-template-columns: 1fr; }
+    .a-pb-dev-t { padding-left: 0; }
+    .a-pb-facts { grid-template-columns: 1fr; }
+    .a-pb-readout .plate { margin-left: 0; }
+  }
+  @media (max-width: 599px) {
+    .a-pb { --d: min(82vw, 330px); --hd: 150px; }
+    .a-pb-gap { font-size: 19px; }
+    .a-pb-toggle { min-height: 48px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a-pb-read { animation: none !important; }
+  }
+</style>

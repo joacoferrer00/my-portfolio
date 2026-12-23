@@ -1,0 +1,40 @@
+---
+// The facts. part="role" is who built what, at reading size; part="ledger" is the ruled table. Default prints both.
+import type { Work } from '../../lib/work'
+import { roleOf, sentence } from './read'
+interface Props { entry: Work; part?: 'role' | 'ledger' }
+const { entry, part } = Astro.props
+const d = entry.data
+const role = roleOf(d.role)
+const rows = [
+  { k: 'Context', v: d.context },
+  { k: 'Period', v: d.period },
+  { k: 'Status', v: d.status },
+  { k: 'Built with', v: sentence(d.stack) },
+]
+---
+{part !== 'ledger' && (
+  <dl class="case-role">
+    <div>
+      <dt><span class="plate">My part</span></dt>
+      <dd class:list={[role.mine.length < 24 && 'case-role-short']}>{role.mine}</dd>
+    </div>
+    {role.others && (
+      <div class="case-role-others">
+        <dt><span class="plate plate-ne">Not my work</span></dt>
+        <dd>{role.others}</dd>
+      </div>
+    )}
+  </dl>
+)}
+{part !== 'role' && (
+  <div class="case-ledger">
+    <table class="ruled ruled-reflow">
+      <caption class="sr-only">Facts about this case</caption>
+      <tbody>{rows.map((r) => <tr><th scope="row">{r.k}</th><td>{r.v}</td></tr>)}</tbody>
+    </table>
+    {d.confidential && (
+      <p class="small case-client"><span class="label label-strong">Client work.</span> Client names are withheld. The figures are from the real system.</p>
+    )}
+  </div>
+)}

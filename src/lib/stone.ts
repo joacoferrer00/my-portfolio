@@ -363,7 +363,7 @@ export async function mount() {
     drag = null
     document.documentElement.classList.remove('is-dragging')
   }
-  for (const el of [handle, hit]) {
+  for (const el of [handle, hit] as HTMLElement[]) {
     el.addEventListener('pointerdown', (e) => { if (el === hit && e.pointerType === 'touch') return; start(e) })
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerup', end)

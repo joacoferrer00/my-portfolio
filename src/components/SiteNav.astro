@@ -1,0 +1,25 @@
+---
+// Name, Work, About, Contact. One component for every page: in the flow at the top of a page, or placed inside
+// the home hero (class="top"), where hero.css positions it. Styles: .site-nav in base.css.
+import site from '../../content/site.json'
+
+interface Props {
+  /** The band the bar sits on. Omit when a parent already sets the field (the hero). */
+  field?: 'yellow' | 'paper' | 'ink'
+  class?: string
+}
+const { field, class: extra } = Astro.props
+const path = Astro.url.pathname
+const home = path === '/'
+const inWork = path.startsWith('/work/')
+// Work and About are sections of the home page; Contact is the footer, present on every page.
+const to = (id: string) => (home ? `#${id}` : `/#${id}`)
+---
+<header class:list={['site-nav', field && `field-${field}`, extra]}>
+  <a class="name" href="/" aria-current={home ? 'page' : undefined}>{site.name}</a>
+  <nav aria-label="Sections">
+    <a href={to('work')} aria-current={inWork ? 'true' : undefined}>Work</a>
+    <a href={to('about')}>About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>

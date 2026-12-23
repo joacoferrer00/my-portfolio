@@ -4,6 +4,12 @@
 @import '@fontsource/redaction/latin-400-italic.css';
 @import '@fontsource/redaction/latin-700.css';
 @import '@fontsource/redaction-100/latin-400.css';
+/* The grades between raw and read, for text that resolves in steps: 100, 70, 50, 35, 20, then the plain cut.
+   A face is fetched only on a page that sets type in it. */
+@import '@fontsource/redaction-70/latin-400.css';
+@import '@fontsource/redaction-50/latin-400.css';
+@import '@fontsource/redaction-35/latin-400.css';
+@import '@fontsource/redaction-20/latin-400.css';
 
 /* Commit Mono, cut to Latin-1 and a few marks by scripts/fonts.mjs (11 kB a weight, down from 47). */
 @font-face { font-family: 'Commit Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/commit-mono-400.woff2') format('woff2'); }

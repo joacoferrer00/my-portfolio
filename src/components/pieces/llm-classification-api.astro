@@ -1,0 +1,325 @@
+---
+// Piece for the case "llm-classification-api": split and retry, drawn as a chunk of texts under a wide lens and the
+// calls that halve it. The texts and the calls are a demo (b-chunk.ts). The measured facts come from the case file.
+// Without JavaScript the figure is the end state. The script only adds the replay.
+import type { Work } from '../../lib/work'
+import { calls, chunk, filtered, lensSpans, parts, sayEnd, sayFilter, tries, type Item } from './b-chunk'
+
+interface Props {
+  entry: Work
+}
+const { entry } = Astro.props
+const metrics = entry.data.metrics
+const items: Item[] = [filtered, ...chunk]
+/** grid row of an item: 1 is the header, 2 the filtered text, 3 to 10 the chunk */
+const row = (n: number) => n + 2
+const plate = { ok: ['plate plate-ok', 'OK'], ne: ['plate plate-ne', 'Not eligible'], failed: ['plate plate-failed', 'Failed'] } as const
+const says = [sayFilter, ...tries.map((t) => `Try ${t.n}, ${t.size}. ${t.say}`), sayEnd]
+---
+<figure class="b-split field-yellow field-flush" data-says={JSON.stringify(says)} data-spans={JSON.stringify(lensSpans)}>
+  <header class="b-top">
+    <p class="label label-mark">Split and retry, one request</p>
+    <p class="b-demo-tag"><span class="plate plate-ne">Demo</span> <span class="label">Invented comments, a failure forced on purpose</span></p>
+  </header>
+
+  <div class="b-grid">
+    <div class="b-h b-h-n label" aria-hidden="true">No.</div>
+    <div class="b-h b-h-txt label" aria-hidden="true">Comment, as sent</div>
+    {tries.map((t) => (
+      <div class="b-h b-h-try label" style={`--c:${t.n}`} aria-hidden="true"><b><span class="b-h-w">Try </span>{t.n}</b><span class="b-h-s">{t.size}</span></div>
+    ))}
+    <div class="b-h b-h-st label" aria-hidden="true">Status</div>
+    <div class="b-h b-h-tp label" aria-hidden="true">Topic, sentiment</div>
+    <div class="b-line b-line-head" style="--r:1" data-r="1" aria-hidden="true"></div>
+
+    <div class="b-lens" aria-hidden="true"></div>
+
+    <div class="b-items" role="list">
+      {items.map((it) => {
+        const [a, ev, z] = parts(it.rec)
+        const [cls, word] = plate[it.result]
+        return (
+          <div class:list={['b-item', `b-is-${it.result}`]} role="listitem" style={`--r:${row(it.n)}`} data-at={it.at} data-n={it.n}>
+            <span class="b-n label" aria-hidden="true">{it.n === 0 ? '' : String(it.n).padStart(2, '0')}</span>
+            <p class="b-txt" lang={it.rec.lang}>
+              {it.result === 'ok' ? <Fragment>{a}<span class="b-ev">{ev}</span>{z}</Fragment> : it.rec.text}
+            </p>
+            <span class="b-st"><span class={cls}>{word}</span></span>
+            <span class="b-tp label">
+              {it.result === 'ok' && <Fragment><b>{it.rec.topic}</b> <span>{it.rec.sentiment}</span></Fragment>}
+              {it.result === 'ne' && <i>no usable text, filtered before any model call</i>}
+              {it.result === 'failed' && <i>no label attached</i>}
+            </span>
+          </div>
+        )
+      })}
+    </div>
+    {items.map((it) => <div class:list={['b-line', it.n === 0 && 'b-line-strong', it.n === 8 && 'b-line-strong']} style={`--r:${row(it.n)}`} data-r={row(it.n)} aria-hidden="true"></div>)}
+
+    {calls.map((c) => (
+      <div class:list={['b-call', `b-call-${c.outcome}`, c.to === c.from && 'b-call-1']} style={`--c:${c.try};--r:${row(c.from)};--e:${row(c.to) + 1}`} data-at={c.try} aria-hidden="true">
+        <b>{c.outcome === 'ok' ? 'OK' : c.outcome === 'failed' ? c.reason : 'Rejected'}</b>
+        {c.outcome === 'rejected' && <span>{c.reason}</span>}
+        {c.detail && <span class="b-call-d">{c.detail}</span>}
+      </div>
+    ))}
+  </div>
+
+  <ol class="b-log">
+    <li><span class="label label-strong">Filter</span><span>{sayFilter}</span></li>
+    {tries.map((t) => <li><span class="label label-strong">Try {t.n}<i>{t.size}</i></span><span>{t.say}</span></li>)}
+  </ol>
+
+  <div class="b-run">
+    <button type="button" class="b-go" hidden><span class="b-go-sq" aria-hidden="true"></span><span class="b-go-t">Send a malformed answer</span></button>
+    <p class="b-say small" aria-live="polite"><span class="plate plate-ne">Demo</span> <span class="b-say-t">{sayEnd}</span></p>
+  </div>
+
+  <dl class="b-facts">
+    <dt class="label label-mark">Measured</dt>
+    {metrics.map((m) => (
+      <div>
+        <dd class="b-fig">{m.value}</dd>
+        <dd class="small">{m.label.charAt(0).toUpperCase() + m.label.slice(1)}.</dd>
+      </div>
+    ))}
+  </dl>
+
+  <figcaption class="small">
+    One request carries nine texts. The one with no usable text is filtered before any model call, and the other eight
+    go as one chunk. When an answer comes back incomplete, misnumbered or malformed it is rejected, the chunk is cut in
+    half and each half is retried, down to a single text. Halves that come back clean keep their results. The text
+    that still gets a bad answer comes back as failed, so an error can't pass as "no topic found".
+  </figcaption>
+</figure>
+
+<style>
+  .b-split { --inner: 32px; --lens-ink: rgb(20 18 11 / 0.36); padding: var(--s-6) var(--inner) var(--s-6); }
+  .b-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); margin-bottom: var(--s-5); }
+  .b-demo-tag { display: flex; align-items: center; gap: var(--s-3); }
+
+  /* ---------- the table: number, comment, four tries, status, topic ---------- */
+  .b-grid { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) repeat(4, 98px) 128px 186px; column-gap: 12px; }
+  .b-items, .b-item { display: contents; }
+  .b-h { grid-row: 1; align-self: end; padding-bottom: 10px; }
+  .b-h-n { grid-column: 1; }
+  .b-h-txt { grid-column: 2; }
+  .b-h-try { grid-column: calc(var(--c) + 2); display: flex; flex-direction: column; gap: 3px; text-align: center; }
+  .b-h-s { font-size: 11px; letter-spacing: 0.04em; }
+  .b-h-st { grid-column: 7; }
+  .b-h-tp { grid-column: 8; }
+  .b-line { grid-column: 1 / -1; grid-row: var(--r); align-self: end; border-bottom: var(--rule-w) solid var(--rule); pointer-events: none; z-index: 2; }
+  .b-line-head, .b-line-strong { border-bottom: var(--rule-w-strong) solid var(--fg); }
+
+  .b-n, .b-txt, .b-st, .b-tp { grid-row: var(--r); align-self: center; position: relative; z-index: 1; padding-block: 13px; }
+  .b-n { grid-column: 1; font-weight: 700; }
+  .b-txt { grid-column: 2; font-size: var(--fs-body); line-height: 1.28; padding-right: 8px; }
+  .b-st { grid-column: 7; }
+  .b-tp { grid-column: 8; display: flex; flex-direction: column; gap: 4px; line-height: 1.25; }
+  .b-tp i { font: italic 400 17px / 1.2 var(--serif); letter-spacing: 0; text-transform: none; }
+  .b-ev { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; background: var(--yellow); padding: 0.04em 0.1em; margin: 0 -0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* unread text: the filtered one on the bare field, the failed one still under the lens */
+  .b-is-ne .b-txt { font-family: var(--raw); color: var(--tone); font-size: 22px; }
+  .b-is-failed .b-txt { font-family: var(--raw); color: var(--lens-ink); }
+
+  /* the wide lens: a paper panel under the chunk that was sent as one call */
+  .b-lens { grid-column: 1 / 3; grid-row: 3 / 11; margin: 5px -4px 6px -14px; background: var(--paper); border-radius: 30px; box-shadow: 0 0 0 2px var(--ink), 0 14px 0 -6px rgb(20 18 11 / 0.16); z-index: 0; }
+
+  /* the calls: one capsule per call, as tall as the texts it carried */
+  .b-call { grid-column: calc(var(--c) + 2); grid-row: var(--r) / var(--e); margin: 6px 0 7px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; text-align: center; font: 400 11px / 1.25 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; z-index: 1; }
+  .b-call b { font-size: var(--fs-plate); letter-spacing: var(--track-label); }
+  .b-call-ok { background: var(--ink); color: var(--yellow); }
+  .b-call-rejected { box-shadow: inset 0 0 0 1.5px var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 7px, rgb(20 18 11 / 0.1) 7px 8.5px); }
+  .b-call-rejected b::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--red); }
+  .b-call-failed { background: var(--red); color: var(--paper); }
+  .b-call-d { max-width: 9em; }
+
+  /* the same story as sentences: on the phone it is the legend, on wide screens the capsules carry it */
+  .b-log { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); list-style: none; padding: 0; }
+
+  /* ---------- the demo control and its readout ---------- */
+  .b-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-5); margin-top: var(--s-5); min-height: 48px; }
+  .b-go { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 16px; border: 0; background: var(--ink); color: var(--yellow); font: 700 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; cursor: pointer; }
+  .b-go[hidden] { display: none; }
+  .b-go-sq { width: 9px; height: 9px; background: var(--red); box-shadow: 0 0 0 1.5px var(--yellow); }
+  .b-go:hover { background: #000; }
+  .b-go:focus-visible { outline-offset: 3px; }
+  .b-say { flex: 1 1 22em; max-width: 46em; min-height: 2.72em; align-content: center; }
+  .b-say .plate { margin-right: 6px; position: relative; top: -1px; }
+
+  /* ---------- measured, kept apart from the demo ---------- */
+  .b-facts { display: grid; grid-template-columns: 150px repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-6); margin-top: var(--s-6); padding-top: var(--s-5); border-top: var(--rule-w-strong) solid var(--fg); }
+  .b-facts dt { padding-top: 14px; }
+  .b-fig { font: 700 clamp(44px, 5.4vw, 76px) / 0.95 var(--serif); letter-spacing: -0.03em; white-space: nowrap; }
+  .b-facts .small { margin-top: var(--s-2); max-width: 20em; }
+  figcaption { margin-top: var(--s-6); max-width: 46em; }
+
+  /* ---------- replay: the script adds .b-play and reveals each step with .b-in ---------- */
+  .b-call, .b-st > *, .b-tp > * { transition: opacity var(--t) var(--out), transform var(--t) var(--out); }
+  .b-play .b-call:not(.b-in) { opacity: 0; transform: scale(0.94); }
+  .b-play .b-item:not(.b-in) .b-st > *, .b-play .b-item:not(.b-in) .b-tp > * { opacity: 0; }
+  .b-play .b-is-ok:not(.b-in) .b-txt { font-family: var(--raw); color: var(--lens-ink); }
+  .b-play .b-is-ok:not(.b-in) .b-ev { background: none; text-decoration: none; }
+  .b-play .b-is-ne:not(.b-in) .b-txt { color: var(--tone); }
+  .b-play .b-lens { transition: top 0.6s var(--out), height 0.6s var(--out), box-shadow var(--t-fast); }
+  .b-play .b-lens.b-bad { box-shadow: 0 0 0 3px var(--red), 0 14px 0 -6px rgb(20 18 11 / 0.16); }
+  @media (prefers-reduced-motion: reduce) {
+    .b-call, .b-st > *, .b-tp > *, .b-play .b-lens { transition: none; }
+  }
+
+  /* ---------- narrow desktop: the topic moves under the status ---------- */
+  @media (max-width: 1179px) {
+    .b-grid { grid-template-columns: 30px minmax(0, 1fr) repeat(4, 92px) 150px; }
+    .b-h-tp { display: none; }
+    .b-st { align-self: start; padding-bottom: 0; }
+    .b-tp { grid-column: 7; align-self: end; padding-top: 0; }
+    .b-item { --pad-b: 0; }
+    .b-txt { padding-bottom: 20px; }
+    .b-st { padding-top: 12px; }
+    .b-tp { padding-bottom: 10px; }
+  }
+
+  /* ---------- phone and tablet: the tries become a gutter of four bars, the sentences become the legend ---------- */
+  @media (max-width: 899px) {
+    .b-split { --inner: 16px; padding-block: var(--s-5); }
+    .b-grid { grid-template-columns: repeat(4, 13px) minmax(0, 1fr); column-gap: 5px; }
+    .b-h-n, .b-h-st, .b-h-tp { display: none; }
+    .b-h-txt { grid-column: 5; padding-left: 18px; }
+    .b-h-try { grid-column: var(--c); }
+    .b-h-w, .b-h-s { display: none; }
+    .b-h-try b { font-size: 11px; }
+
+    .b-items { display: contents; }
+    .b-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 10px; grid-column: 5; grid-row: var(--r); padding: 12px 6px 13px 18px; position: relative; z-index: 1; align-items: center; }
+    .b-n, .b-txt, .b-st, .b-tp { grid-row: auto; grid-column: auto; padding: 0; align-self: center; }
+    .b-n { display: none; }
+    .b-txt { grid-column: 1 / -1; font-size: 18px; line-height: 1.3; }
+    .b-is-ne .b-txt { font-size: 20px; }
+    .b-st { grid-column: 1; }
+    .b-tp { grid-column: 2; }
+    .b-is-ne .b-tp, .b-is-failed .b-tp { grid-column: 1 / -1; }
+    .b-is-ne .b-st, .b-is-failed .b-st { grid-column: 1 / -1; }
+    .b-lens { grid-column: 5; margin: 5px -6px 6px 6px; border-radius: 22px; }
+
+    .b-call { grid-column: var(--c); margin: 6px 0 7px; padding: 0; border-radius: 7px; }
+    .b-call > * { display: none; }
+    .b-call-rejected { background: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(20 18 11 / 0.22) 4px 5.5px); }
+
+    .b-log { position: static; width: auto; height: auto; overflow: visible; clip-path: none; border-top: var(--rule-w) solid var(--rule); }
+    .b-log li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: var(--rule-w) solid var(--rule); font-size: var(--fs-small); line-height: 1.36; }
+    .b-log li:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
+    .b-log .label { padding-top: 5px; line-height: 1.5; }
+    .b-log .label i { display: block; font-style: normal; font-weight: 400; font-size: 11px; letter-spacing: 0.03em; }
+
+    /* the control sits above the table it replays, its readout stays below */
+    .b-split { display: flex; flex-direction: column; }
+    .b-run { display: contents; }
+    .b-top { order: 0; }
+    .b-go { order: 1; width: 100%; justify-content: center; min-height: 52px; margin-bottom: var(--s-4); scroll-margin-top: 12px; }
+    .b-grid { order: 2; }
+    .b-say { order: 3; flex: none; margin-top: var(--s-5); min-height: 6.8em; align-content: start; }
+    .b-log { order: 4; margin-top: var(--s-3); }
+    .b-facts { order: 5; }
+    .b-split figcaption { order: 6; }
+    .b-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+    .b-facts dt { padding-top: 0; }
+    .b-fig { font-size: clamp(46px, 14vw, 64px); }
+    .b-demo-tag { align-items: flex-start; }
+    .b-demo-tag .label { line-height: 1.5; }
+  }
+</style>
+
+<script>
+  // Replay of the demo. The markup is already the end state: the script hides it, then reveals it try by try.
+  const root = document.querySelector<HTMLElement>('.b-split')
+  if (root) {
+    const btn = root.querySelector<HTMLButtonElement>('.b-go')!
+    const label = root.querySelector<HTMLElement>('.b-go-t')!
+    const say = root.querySelector<HTMLElement>('.b-say-t')!
+    const lens = root.querySelector<HTMLElement>('.b-lens')!
+    const gated = Array.from(root.querySelectorAll<HTMLElement>('[data-at]'))
+    const says: string[] = JSON.parse(root.dataset.says || '[]')
+    const spans: [number, number][] = JSON.parse(root.dataset.spans || '[]')
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    let timers: number[] = []
+
+    /** top and bottom of a chunk position, inside the grid */
+    const edge = (n: number) => {
+      // the row lines close each row, on every layout
+      const line = root.querySelector<HTMLElement>(`.b-line[data-r="${n + 2}"]`)!
+      const prev = root.querySelector<HTMLElement>(`.b-line[data-r="${n + 1}"]`)!
+      return { top: prev.offsetTop + prev.offsetHeight, bottom: line.offsetTop + line.offsetHeight }
+    }
+    const place = ([from, to]: [number, number]) => {
+      const a = edge(from)
+      const b = edge(to)
+      lens.style.top = `${a.top}px`
+      lens.style.height = `${b.bottom - a.top - 11}px`
+    }
+    const freeze = () => {
+      // from the grid placement to absolute coordinates, without a visible jump
+      const left = lens.offsetLeft
+      const width = lens.offsetWidth
+      lens.style.position = 'absolute'
+      // an absolutely placed grid item is positioned inside its grid area: release the area, keep the grid as the box
+      lens.style.gridArea = 'auto'
+      lens.style.margin = '5px 0 0'
+      lens.style.left = `${left}px`
+      lens.style.width = `${width}px`
+      place(spans[0])
+    }
+    const release = () => {
+      lens.removeAttribute('style')
+      lens.classList.remove('b-bad')
+    }
+    const show = (step: number) => {
+      gated.forEach((el) => el.classList.toggle('b-in', Number(el.dataset.at) <= step))
+      say.textContent = says[step]
+    }
+    const stop = () => {
+      timers.forEach((t) => clearTimeout(t))
+      timers = []
+    }
+    const end = () => {
+      stop()
+      root.classList.remove('b-play')
+      gated.forEach((el) => el.classList.remove('b-in'))
+      release()
+      say.textContent = says[says.length - 1]
+      label.textContent = 'Send it again'
+    }
+    const play = () => {
+      stop()
+      release()
+      root.classList.add('b-play')
+      gated.forEach((el) => el.classList.remove('b-in'))
+      freeze()
+      say.textContent = 'Nine invented texts arrive in one request.'
+      if (innerWidth < 900) btn.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' })
+      const beat = still.matches ? 2600 : 2300
+      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms))
+      at(700, () => show(0))
+      for (let s = 1; s <= 4; s++) {
+        const t0 = 700 + beat * (s - 1) + 1500
+        // the answer for the chunk under the lens comes back bad, then the lens closes on what is still unread
+        at(t0, () => lens.classList.add('b-bad'))
+        at(t0 + 420, () => {
+          show(s)
+          lens.classList.remove('b-bad')
+          place(spans[s])
+        })
+      }
+      at(700 + beat * 3 + 1500 + 420 + 3000, end)
+    }
+    btn.hidden = false
+    btn.addEventListener('click', play)
+    // the lens is placed in pixels during the replay: a change of width ends it (a phone's toolbar only changes the height)
+    let width = innerWidth
+    addEventListener('resize', () => {
+      if (innerWidth === width) return
+      width = innerWidth
+      if (root.classList.contains('b-play')) end()
+    })
+  }
+</script>

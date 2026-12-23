@@ -1,0 +1,7 @@
+---
+interface Props { links: { label: string; href: string }[] }
+const { links } = Astro.props
+---
+<ul class="case-links">
+  {links.map((l) => <li><a href={l.href} rel="noopener">{l.label}<span aria-hidden="true">&#8599;</span></a></li>)}
+</ul>

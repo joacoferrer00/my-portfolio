@@ -1,0 +1,209 @@
+---
+// Piece for the case "nlp-pipeline-to-service": a strip of days, the comments that reach the source late, and the
+// window the daily run looks back over to pick them up. The volumes are a schematic (b-late.ts). The measured facts
+// come from the case file. No script: the three window states are radio buttons read by CSS.
+import type { Work } from '../../lib/work'
+import { DAYS, WINDOW_FIRST, WINDOW_NOW, audit, days } from './b-late'
+
+interface Props {
+  entry: Work
+}
+const { entry } = Astro.props
+const [runs, backfill] = entry.data.metrics
+const runCount = Number.parseInt(runs.value, 10)
+const tally = Array.from({ length: Math.ceil(runCount / 5) }, (_, i) => Math.min(5, runCount - i * 5))
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const states = [
+  { id: 'w1', w: 1, name: 'Yesterday only', note: 'the original script', dest: audit.w1 },
+  { id: 'w7', w: WINDOW_FIRST, name: `${WINDOW_FIRST} days`, note: 'the first window', dest: audit.w7 },
+  { id: 'w20', w: WINDOW_NOW, name: `${WINDOW_NOW} days`, note: 'the window in production', dest: audit.w20 },
+]
+const pos = (age: number) => `${((DAYS - age) / DAYS) * 100}%`
+---
+<figure class="b-late field-ink field-flush" style={`--days:${DAYS}`}>
+  <header class="b-lt-top">
+    <p class="label label-mark">Late arrivals, one run a day</p>
+    <p class="b-lt-tag"><span class="plate plate-ne">Schematic</span> <span class="label">Invented volumes</span></p>
+  </header>
+
+  <fieldset class="b-lt-pick">
+    <legend><span class="plate">Demo</span> <span class="label label-strong">How far back the daily run looks</span></legend>
+    <div class="b-lt-opts">
+      {states.map((s) => (
+        <label class="b-lt-opt">
+          <input type="radio" name="b-lt-window" id={`b-lt-${s.id}`} value={s.w} checked={s.id === 'w20'} />
+          <span class="b-lt-box"><b>{s.name}</b><i>{s.note}</i></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="b-lt-stage" aria-hidden="true">
+    <div class="b-lt-strip">
+      <div class="b-lt-win"></div>
+      {states.map((s) => <span class:list={['b-lt-wl', `b-lt-on-${s.id}`, 'plate', 'plate-yellow']}>{s.w === 1 ? 'The run reads yesterday' : `The run looks back ${s.w} days`}</span>)}
+      {days.map((d) => (
+        <div class:list={['b-lt-day', d.peak && 'b-lt-peak', d.peak && d.age > WINDOW_NOW && 'b-lt-old']} style={`--age:${d.age}`}>
+          {d.lines.map((l) => <i class={`b-k${l.kind}`} style={`--lw:${l.w}%`}></i>)}
+          {d.peak && d.age <= WINDOW_NOW && <span class="b-lt-pk label">Monthly peak</span>}
+        </div>
+      ))}
+      <p class="b-lt-note small" style={`left:${pos(43)}`}><b class="label label-strong">Monthly peak</b><span class="plate plate-failed">Gap</span> Its last comments reached the source after the window had closed.</p>
+    </div>
+    <div class="b-lt-axis label">
+      <span style="left:0">{DAYS}</span>
+      <span class="b-lt-tick" style={`left:${pos(WINDOW_NOW)}`}>{WINDOW_NOW}</span>
+      <span class="b-lt-tick" style={`left:${pos(WINDOW_FIRST)}`}>{WINDOW_FIRST}</span>
+      <span class="b-lt-end">1</span>
+    </div>
+    <p class="b-lt-axis-k label">Age of each day when the run starts, in days. Yesterday is on the right.</p>
+  </div>
+
+  <div class="b-lt-read">
+    <ul class="b-lt-key">
+      <li><i class="b-k0"></i><span>Arrived on time and was processed that night.</span></li>
+      <li><i class="b-ka"></i><span>Arrived late. A later run found the survey id missing at the destination and processed it.</span></li>
+      <li><i class="b-kx"></i><span>Arrived late with its day outside the window: at the source, missing from the reports.</span></li>
+    </ul>
+    <div class="b-lt-audit">
+      <p class="label label-strong"><span class="plate">Demo</span> Audit of this drawing, source against destination</p>
+      {states.map((s) => (
+        <dl class:list={['b-lt-counts', `b-lt-on-${s.id}`]}>
+          <div><dt class="label">At the source</dt><dd>{audit.source}</dd></div>
+          <div><dt class="label">At the destination</dt><dd>{s.dest}</dd></div>
+          <div><dt class="label">Missing</dt><dd class="b-lt-miss">{audit.source - s.dest}</dd></div>
+        </dl>
+      ))}
+    </div>
+  </div>
+
+  <dl class="b-lt-facts">
+    <dt class="label label-mark">Measured</dt>
+    <div>
+      <dd class="b-lt-fig">{runs.value}</dd>
+      <dd class="b-lt-tally" aria-hidden="true">
+        {tally.map((n) => (
+          <svg viewBox="0 0 30 28" width="30" height="28">
+            {Array.from({ length: Math.min(n, 4) }, (_, i) => <line x1={5 + i * 6.5} y1="3" x2={5 + i * 6.5} y2="25" />)}
+            {n === 5 && <line x1="0.5" y1="21" x2="29.5" y2="7" />}
+          </svg>
+        ))}
+      </dd>
+      <dd class="small">{cap(runs.label)}. One mark per run.</dd>
+    </div>
+    <div>
+      <dd class="b-lt-fig">{backfill.value}</dd>
+      <dd class="small">{cap(backfill.label)}.</dd>
+    </div>
+  </dl>
+
+  <figcaption class="small">
+    Each column is a day of surveys and each dash a comment. Comments keep reaching the source after their day has
+    been processed, and monthly peak days kept receiving them for weeks. The daily run compares survey ids at the
+    source and the destination across its window and processes whatever is missing, so the window went from {WINDOW_FIRST} to {WINDOW_NOW} days. At the last audit two monthly peaks still had gaps, because part of the data
+    reached the source after the window had closed.
+  </figcaption>
+</figure>
+
+<style>
+  .b-late { --inner: 32px; --w: 20; --dash: 5px; --gap: 3px; --dot: rgb(251 247 234 / 0.42); padding: var(--s-6) var(--inner); }
+  .b-late:has(#b-lt-w7:checked) { --w: 7; }
+  .b-late:has(#b-lt-w1:checked) { --w: 1; }
+  .b-lt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); }
+  .b-lt-tag { display: flex; align-items: center; gap: var(--s-3); }
+
+  /* ---------- the demo control: three radios, no script ---------- */
+  .b-lt-pick { margin: var(--s-5) 0 0; padding: 0; border: 0; min-width: 0; }
+  .b-lt-pick legend { padding: 0; display: flex; align-items: center; gap: var(--s-3); }
+  .b-lt-opts { display: flex; flex-wrap: wrap; gap: 0; margin-top: var(--s-3); }
+  .b-lt-opt { position: relative; display: block; cursor: pointer; }
+  .b-lt-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .b-lt-box { display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 14px 20px 12px 16px; box-shadow: inset 0 0 0 1.5px var(--paper); margin-right: -1.5px; }
+  .b-lt-box::before { content: ''; flex: none; width: 10px; height: 10px; align-self: center; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .b-lt-box b { font: 700 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; white-space: nowrap; }
+  .b-lt-box i { font: italic 400 17px / 1 var(--serif); white-space: nowrap; }
+  .b-lt-opt input:checked + .b-lt-box { background: var(--yellow); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--yellow); }
+  .b-lt-opt input:checked + .b-lt-box::before { background: var(--ink); }
+  .b-lt-opt input:focus-visible + .b-lt-box { outline: 2.5px solid var(--paper); outline-offset: 3px; }
+  .b-lt-opt:hover .b-lt-box::before { background: currentColor; }
+
+  /* ---------- the strip of days ---------- */
+  .b-lt-stage { margin-top: var(--s-6); }
+  .b-lt-strip { position: relative; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); align-items: end; height: calc(41 * (var(--dash) + var(--gap)) + 74px); padding-bottom: 10px; }
+  .b-lt-day { position: relative; z-index: 1; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: var(--gap); padding: 0 12% 0 12%; }
+  .b-lt-day i { display: block; width: var(--lw); height: var(--dash); background: var(--paper); transition: background-color 0.5s var(--out) calc(var(--age) * 16ms); }
+  /* a comment that arrived late and was picked up: marked like evidence */
+  .b-lt-day .b-ka, .b-lt-day .b-kb, .b-lt-key .b-ka { background: var(--yellow); }
+  /* a comment nobody has read: dotted, the way raw text is degraded */
+  .b-lt-day .b-kx, .b-lt-key .b-kx,
+  .b-late:has(#b-lt-w7:checked) .b-lt-day .b-kb,
+  .b-late:has(#b-lt-w1:checked) .b-lt-day :is(.b-ka, .b-kb) { background: repeating-linear-gradient(90deg, var(--dot) 0 2px, transparent 2px 4px); }
+  .b-lt-pk { position: absolute; bottom: calc(100% + 10px); white-space: nowrap; font-weight: 700; color: var(--paper); }
+  .b-lt-pk { left: 50%; transform: translateX(-50%); }
+  .b-lt-note { position: absolute; top: 58px; margin-left: 16px; max-width: 17em; z-index: 1; }
+  .b-lt-note b { display: block; margin-bottom: 8px; }
+  .b-lt-note .plate { margin-right: 6px; position: relative; top: -2px; }
+
+  /* the wide lens: what the run can still see */
+  .b-lt-win { position: absolute; z-index: 0; top: 0; bottom: 0; right: -6px; left: calc((var(--days) - var(--w)) / var(--days) * 100% - 6px); border-radius: 34px; background: rgb(255 214 10 / 0.09); box-shadow: inset 0 0 0 2px var(--yellow); transition: left 0.7s var(--out); }
+  .b-lt-wl { position: absolute; z-index: 2; top: 0; right: 22px; transform: translateY(-50%); }
+  .b-lt-wl, .b-lt-counts { display: none; }
+  .b-late:not(:has(#b-lt-w7:checked, #b-lt-w1:checked)) .b-lt-on-w20,
+  .b-late:has(#b-lt-w7:checked) .b-lt-on-w7,
+  .b-late:has(#b-lt-w1:checked) .b-lt-on-w1 { display: revert; }
+  .b-late:has(#b-lt-w1:checked) .b-lt-wl { right: -6px; }
+
+  .b-lt-axis { position: relative; height: 30px; border-top: var(--rule-w-strong) solid var(--paper); }
+  .b-lt-axis span { position: absolute; top: 9px; }
+  .b-lt-tick::before { content: ''; position: absolute; left: 0; top: -9px; height: 7px; border-left: 1.5px solid var(--paper); }
+  .b-lt-tick { padding-left: 6px; }
+  .b-lt-end { right: 0; }
+  .b-lt-axis-k { margin-top: 2px; color: var(--paper); line-height: 1.5; }
+
+  /* ---------- legend and the audit of the drawing ---------- */
+  .b-lt-read { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s-6) var(--s-7); margin-top: var(--s-6); align-items: start; }
+  .b-lt-key { list-style: none; padding: 0; border-top: var(--rule-w) solid var(--rule); }
+  .b-lt-key li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 11px 0; border-bottom: var(--rule-w) solid var(--rule); font-size: var(--fs-small); line-height: 1.36; }
+  .b-lt-key i { display: block; height: 7px; background: var(--paper); transform: translateY(-3px); }
+  .b-lt-audit > p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; line-height: 1.5; }
+  .b-late .b-lt-counts { display: none; margin-top: var(--s-3); border-top: var(--rule-w) solid var(--rule); }
+  .b-late:not(:has(#b-lt-w7:checked, #b-lt-w1:checked)) .b-lt-counts.b-lt-on-w20,
+  .b-late:has(#b-lt-w7:checked) .b-lt-counts.b-lt-on-w7,
+  .b-late:has(#b-lt-w1:checked) .b-lt-counts.b-lt-on-w1 { display: block; }
+  .b-lt-counts > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); min-height: var(--row-h); padding: 8px 0 6px; border-bottom: var(--rule-w) solid var(--rule); }
+  .b-lt-counts > div:last-child { border-bottom: var(--rule-w-strong) solid var(--paper); }
+  .b-lt-counts dd { font: 700 var(--fs-figure) / 1 var(--serif); letter-spacing: var(--track-head); }
+  .b-lt-miss { color: var(--yellow); }
+
+  /* ---------- measured, kept apart from the demo ---------- */
+  .b-lt-facts { display: grid; grid-template-columns: 150px minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-4) var(--s-6); margin-top: var(--s-7); padding-top: var(--s-5); border-top: var(--rule-w-strong) solid var(--paper); }
+  .b-lt-facts dt { padding-top: 14px; }
+  .b-lt-fig { font: 700 clamp(48px, 6.2vw, 88px) / 0.95 var(--serif); letter-spacing: -0.03em; white-space: nowrap; color: var(--yellow); }
+  .b-lt-tally { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: var(--s-4); }
+  .b-lt-tally svg { display: block; }
+  .b-lt-tally line { stroke: var(--yellow); stroke-width: 2.2; stroke-linecap: square; }
+  .b-lt-facts .small { margin-top: var(--s-3); max-width: 20em; }
+  figcaption { margin-top: var(--s-6); max-width: 46em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b-lt-day i, .b-lt-win { transition: none; }
+  }
+
+  @media (max-width: 899px) {
+    .b-late { --inner: 16px; --dash: 5px; --gap: 2px; padding-block: var(--s-5); }
+    .b-lt-opts { flex-direction: column; }
+    .b-lt-box { margin-right: 0; margin-bottom: -1.5px; justify-content: flex-start; min-height: 50px; align-items: center; }
+    .b-lt-box i { margin-left: auto; line-height: 1.1; }
+    .b-lt-strip { height: calc(41 * (var(--dash) + var(--gap)) + 70px); }
+    .b-lt-day { padding: 0 9%; }
+    .b-lt-day i { width: 100%; }
+    .b-lt-pk { white-space: normal; width: min-content; text-align: center; line-height: 1.35; }
+    .b-lt-win { border-radius: 18px; right: -5px; left: calc((var(--days) - var(--w)) / var(--days) * 100% - 5px); }
+    .b-lt-wl { right: 10px; }
+    .b-lt-note { margin-left: 5px; max-width: 8.1em; top: 44px; }
+    .b-lt-read { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .b-lt-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .b-lt-facts dt { padding-top: 0; }
+    .b-lt-fig { font-size: clamp(52px, 16vw, 72px); }
+  }
+</style>

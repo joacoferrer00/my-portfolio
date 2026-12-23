@@ -1,0 +1,41 @@
+---
+// The top of a case. Five arrangements of the same parts, picked by headOf().
+import type { Work } from '../../lib/work'
+import Links from './Links.astro'
+import Facts from './Facts.astro'
+import { firstLine, rawLines, type Head } from './read'
+interface Props { entry: Work; head: Head; total: number }
+const { entry, head, total } = Astro.props
+const d = entry.data
+const two = (n: number) => String(n).padStart(2, '0')
+const field = head === 'split' ? 'paper' : head === 'open' ? 'ink' : 'yellow'
+const kicker = `Case ${two(d.order)} of ${total}`
+const steps = ['raw', 'raw raw-50', 'raw raw-20']
+---
+<header class:list={[`field-${field}`, 'case-head', `case-head-${head}`]}>
+  {head === 'wall' && (
+    <div class="case-wall" aria-hidden="true">
+      {rawLines(entry, 14).map((l) => <p class="raw">{l}</p>)}
+    </div>
+  )}
+  {head === 'resolve' && (
+    <div class="case-steps" aria-hidden="true">
+      {steps.map((c) => <p class={c}>{firstLine(entry)}</p>)}
+    </div>
+  )}
+  <div class="wrap">
+    <div class="case-title">
+      <p class="label label-mark">{kicker}</p>
+      <h1>{d.title}</h1>
+      <p class="case-sum">{d.summary}</p>
+      {head === 'open' && d.links && <Links links={d.links} />}
+    </div>
+    {head === 'poster' && d.metrics[0] && (
+      <p class="case-poster">
+        <span class="figure-lg">{d.metrics[0].value}</span>
+        <span class="case-cap">{d.metrics[0].label}</span>
+      </p>
+    )}
+    {head === 'split' && <Facts entry={entry} part="ledger" />}
+  </div>
+</header>

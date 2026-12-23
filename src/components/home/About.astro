@@ -1,0 +1,79 @@
+---
+// About: the person behind the records. A yellow field again, so the page closes on the colour it opened with
+// before the ink footer. The photo is printed in ink on the field, the agents paragraph is a record on a paper
+// slip like the one under the stone, and experience and education are one ruled ledger.
+import { getImage } from 'astro:assets'
+import site from '../../../content/site.json'
+import photo from '../../../content/joaquin.png'
+import '../../styles/home.css'
+
+const [origin, agents, place] = site.about
+// The agents paragraph: first sentence is the statement, the rest is how the work is split.
+const [claim, ...rest] = agents.split(/(?<=\.)\s+/)
+const split = rest.join(' ')
+// Mark a phrase only if the copy still contains it.
+const mark = (text: string, phrase: string) => {
+  const at = text.indexOf(phrase)
+  return at < 0 ? [text, '', ''] : [text.slice(0, at), phrase, text.slice(at + phrase.length)]
+}
+const [a, b, c] = mark(split, 'the checks that prove it')
+const proof = ['parity tests', 'evaluation sets', 'alerts'].filter((p) => agents.includes(p))
+
+const avif = await getImage({ src: photo, format: 'avif', width: 640, quality: 60 })
+const webp = await getImage({ src: photo, format: 'webp', width: 640, quality: 78 })
+// the same picture before it is read: 40 pixels across, drawn with hard pixels
+const coarse = await getImage({ src: photo, format: 'webp', width: 40, quality: 80 })
+
+const ledger = [
+  ...site.experience.map((e) => ({ ...e, now: / to now$/.test(e.when), kind: 'Work' })),
+  ...site.education.map((e) => ({ ...e, note: '', now: false, kind: 'Degree' })),
+]
+---
+<section class="field-yellow ab" id="about" aria-labelledby="ab-h">
+  <div class="wrap">
+    <p class="label label-mark">About</p>
+    <div class="ab-top">
+      <figure class="ab-photo">
+        <div class="ab-crop">
+          <picture>
+            <source type="image/avif" srcset={avif.src} />
+            <img src={webp.src} alt={`${site.name}, portrait outdoors`} width="640" height="640" loading="lazy" decoding="async" />
+          </picture>
+          <img class="ab-coarse" src={coarse.src} alt="" width="640" height="640" loading="lazy" decoding="async" aria-hidden="true" />
+        </div>
+        <figcaption class="label"><span class="plate">Fig. 00</span><span>Córdoba, Argentina</span></figcaption>
+      </figure>
+      <div class="ab-bio">
+        <h2 class="ab-h" id="ab-h">First entry: invoices, entered by hand.</h2>
+        <p class="ab-lead">{origin}</p>
+        <p class="ab-place">{place}</p>
+      </div>
+    </div>
+
+    <article class="ab-slip field-paper field-flush" aria-labelledby="ab-claim">
+      <p class="ab-slip-head label"><span>Record 00, how I work</span><span>Daily</span></p>
+      <h3 class="ab-claim" id="ab-claim">{claim}</h3>
+      <p class="ab-split">{a}{b && <mark class="evidence">{b}</mark>}{c}</p>
+      <dl class="ab-fields">
+        <div><dt class="label">Writes much of the code</dt><dd class="label label-strong">Coding agents</dd></div>
+        <div><dt class="label">Sets the architecture, defines correct</dt><dd class="label label-strong">Me</dd></div>
+        <div><dt class="label">Checks that prove it</dt><dd>{proof.map((p) => <span class="plate plate-yellow">{p}</span>)}</dd></div>
+      </dl>
+    </article>
+
+    <div class="ab-ledger">
+      <h3 class="label label-mark">Ledger, experience and education</h3>
+      <div class="ab-lhead label" aria-hidden="true"><span>Status</span><span>When</span><span>Entry</span><span>Note</span></div>
+      <ol class="ab-rows">
+        {ledger.map((e) => (
+          <li class="ab-row">
+            <p class="ab-st"><span class:list={['plate', e.now ? 'plate-ok' : 'plate-ne']}>{e.now ? 'Now' : e.kind === 'Degree' ? 'Degree' : 'Closed'}</span></p>
+            <p class="ab-when label">{e.when}</p>
+            <p class="ab-what"><b>{e.what}</b><span>{e.where}</span></p>
+            <p class="ab-note">{e.note}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>

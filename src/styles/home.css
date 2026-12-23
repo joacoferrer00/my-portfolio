@@ -1,0 +1,193 @@
+/* Home page below the hero: the work index (.wi-*) and about (.ab-*).
+   Unlayered, so it wins over base.css. Tokens and field classes come from tokens.css and base.css.
+   Rhythm after the hero: ink (four specimen lines, yellow numerals), paper (one ruled table), yellow (about),
+   then the ink footer. */
+
+/* ================= work index ================= */
+.wi { --dim: color-mix(in srgb, var(--fg) 74%, var(--bg)); }
+/* :where keeps this below the .wi-specs and .wi-table margins */
+:where(.wi) ol { list-style: none; margin: 0; padding: 0; }
+.wi-row { display: grid; position: relative; color: inherit; text-decoration: none; }
+.wi-row:focus-visible { outline-offset: 6px; }
+
+/* the line as it arrived: raw type, tone on tone. Shown only while a line is unread (see .wi-live) */
+.wi-raw { display: none; font-family: var(--raw); font-weight: 400; color: var(--raw-tone); letter-spacing: 0.01em; overflow: hidden; }
+/* the same line once read: a caption above the record, in the last grade before plain type */
+.wi-cap { font: 400 var(--fs-small) / 1.36 var(--raw-20); letter-spacing: 0.005em; color: var(--dim); max-width: 36em; }
+.wi-no { font: 400 var(--fs-label) / 1 var(--mono); letter-spacing: var(--track-label); }
+.wi-no b { font-weight: 700; }
+.wi-no i { font-style: normal; opacity: 0.62; }
+.wi-ink { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ---------- head ---------- */
+.wi-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25em); column-gap: var(--s-7); align-items: end; }
+.wi-head .label { grid-column: 1 / -1; color: var(--yellow); }
+.wi-h { margin-top: var(--s-5); font: 700 clamp(44px, 7.4vw, 124px) / 0.92 var(--serif); letter-spacing: -0.034em; text-wrap: nowrap; }
+.wi-h span { display: block; }
+.wi-h b { color: var(--yellow); }
+.wi-intro { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.42; padding-bottom: 0.5em; }
+
+/* ---------- column heads, as on the hero's table ---------- */
+.wi-cols, .wi-thead { display: grid; column-gap: var(--wi-gap); align-items: end; }
+.wi-cols { --wi-gap: var(--s-6); grid-template-columns: var(--wi-spec-cols); margin-top: var(--s-8); padding-bottom: var(--s-3); border-bottom: var(--rule-w) solid var(--rule); }
+.wi { --wi-spec-cols: 72px minmax(0, 1fr) minmax(0, 1.12fr); --wi-tr-cols: 44px minmax(0, 1.5fr) minmax(0, 1fr) 124px 132px minmax(0, 1.1fr); }
+
+/* ---------- the four specimen lines ---------- */
+.wi-spec { --wi-gap: var(--s-6); grid-template-columns: var(--wi-spec-cols); column-gap: var(--wi-gap); align-items: start; padding: var(--s-7) 0 calc(var(--s-7) + 4px); border-bottom: var(--rule-w) solid var(--rule); }
+.wi-specs > li:last-child .wi-spec { border-bottom: var(--rule-w-strong) solid var(--fg); }
+.wi-spec .wi-no { grid-column: 1; grid-row: 1; padding-top: 5px; color: var(--yellow); }
+.wi-spec .wi-raw { grid-column: 2 / -1; grid-row: 1; font-size: clamp(34px, 4.6vw, 70px); line-height: 1.06; }
+.wi-body { grid-column: 2; grid-row: 1; }
+.wi-fig { grid-column: 3; grid-row: 1; }
+.wi-spec .wi-title { margin-top: var(--s-4); font: 700 clamp(30px, 3.3vw, 50px) / 1.02 var(--serif); letter-spacing: -0.024em; text-wrap: balance; max-width: 13em; }
+.wi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin-top: var(--s-5); }
+.wi-status { margin-top: var(--s-3); font-size: var(--fs-small); line-height: 1.36; color: var(--dim); max-width: 30em; }
+/* the number, very large, in the highlighter's colour */
+.wi-num { font: 700 clamp(60px, 8.5vw, 130px) / 0.86 var(--serif); letter-spacing: -0.04em; white-space: nowrap; color: var(--yellow); margin-top: -0.04em; margin-left: -0.03em; }
+.wi-cond { margin-top: var(--s-4); font-size: clamp(19px, 1.6vw, 23px); line-height: 1.34; max-width: 22em; }
+.wi-cond::first-letter { text-transform: uppercase; }
+.wi-go { margin-top: var(--s-5); font-weight: 700; color: var(--yellow); }
+.wi-go span { display: inline-block; transition: transform var(--t-fast) var(--out); }
+
+/* reading a line that is already read: the highlighter goes over the title */
+.wi-row:hover .wi-ink, .wi-row:focus-visible .wi-ink { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 0.08em var(--yellow); }
+.wi-row:hover .wi-go span, .wi-row:focus-visible .wi-go span { transform: translateX(6px); }
+
+/* ---------- the other seven: one ruled table ---------- */
+.wi-more { padding-top: var(--s-8); }
+.wi-thead { --wi-gap: var(--s-5); grid-template-columns: var(--wi-tr-cols); margin-top: var(--s-6); padding-bottom: var(--s-3); border-bottom: var(--rule-w) solid var(--rule); }
+.wi-tr { --wi-gap: var(--s-5); grid-template-columns: var(--wi-tr-cols); column-gap: var(--wi-gap); align-items: start; padding: 18px 0 20px; border-bottom: var(--rule-w) solid var(--rule); }
+.wi-table > li:last-child .wi-tr { border-bottom: var(--rule-w-strong) solid var(--fg); }
+.wi-tr > * { grid-row: 1; }
+.wi-tr .wi-no { grid-column: 1; padding-top: 7px; }
+.wi-tr .wi-raw { grid-column: 2 / -1; font-size: 25px; line-height: 1.2; white-space: nowrap; }
+.wi-rec { grid-column: 2; display: flex; flex-direction: column-reverse; }
+.wi-tr .wi-title { font: 700 23px / 1.14 var(--serif); letter-spacing: -0.014em; text-wrap: balance; }
+.wi-tr .wi-cap { margin-top: 7px; line-height: 1.32; }
+.wi-tr .wi-ctx { grid-column: 3; font-size: var(--fs-small); line-height: 1.32; padding-top: 2px; }
+.wi-per { grid-column: 4; padding-top: 8px; line-height: 1.4; }
+.wi-st { grid-column: 5; padding-top: 2px; }
+.wi-kf { grid-column: 6; font-size: var(--fs-small); line-height: 1.32; }
+.wi-kf b { display: block; font: 700 27px / 1 var(--serif); letter-spacing: -0.02em; margin-bottom: 5px; }
+.wi-end { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
+.wi-end .label { line-height: 1.5; }
+
+/* ---------- unread lines (a mouse, motion allowed, script running) ---------- */
+.wi-live .wi-row:not(.is-read) .wi-raw { display: block; }
+.wi-live .wi-row:not(.is-read) > :not(.wi-no):not(.wi-raw) { opacity: 0; }
+.wi-live .wi-spec:not(.is-read) .wi-raw { max-height: 2.12em; }
+/* being read: the type steps down the grades, 100 to plain, as under the stone */
+.wi-live .wi-row.is-read .wi-title, .wi-live .wi-row.is-read .wi-num, .wi-live .wi-row.is-read .wi-kf b { animation: wi-grade 0.42s step-end both; }
+.wi-live .wi-row.is-read .wi-cap, .wi-live .wi-row.is-read .wi-meta, .wi-live .wi-row.is-read .wi-status, .wi-live .wi-row.is-read .wi-cond, .wi-live .wi-row.is-read .wi-go,
+.wi-live .wi-row.is-read .wi-ctx, .wi-live .wi-row.is-read .wi-per, .wi-live .wi-row.is-read .wi-st, .wi-live .wi-row.is-read .wi-kf span { animation: wi-set 0.42s step-end both; }
+@keyframes wi-grade {
+  0% { font-family: var(--raw); font-weight: 400; color: var(--raw-tone); }
+  22% { font-family: var(--raw-70); font-weight: 400; color: var(--raw-tone); }
+  42% { font-family: var(--raw-50); font-weight: 400; color: var(--dim); }
+  62% { font-family: var(--raw-35); font-weight: 400; }
+  82% { font-family: var(--raw-20); font-weight: 400; }
+  100% { }
+}
+@keyframes wi-set {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (max-width: 1179px) {
+  .wi-head { display: block; }
+  .wi-intro { margin-top: var(--s-5); max-width: 30em; padding-bottom: 0; }
+  .wi { --wi-tr-cols: 40px minmax(0, 1.5fr) 124px 132px minmax(0, 1fr); }
+  .wi-thead .wi-ctx, .wi-tr .wi-ctx { display: none; }
+  .wi-per { grid-column: 3; }
+  .wi-st { grid-column: 4; }
+  .wi-kf { grid-column: 5; }
+}
+
+/* tablet and phone: every line is read, the problem sits above it as a caption */
+@media (max-width: 899px) {
+  .wi-head { display: block; }
+  .wi-intro { margin-top: var(--s-5); max-width: 30em; padding-bottom: 0; }
+  .wi-cols, .wi-thead { display: none; }
+  .wi-specs { margin-top: var(--s-7); border-top: var(--rule-w) solid var(--rule); }
+  .wi-spec { display: block; padding: var(--s-6) 0 var(--s-6); }
+  .wi-spec .wi-no { display: block; padding: 0; margin-bottom: var(--s-4); }
+  .wi-spec .wi-title { margin-top: var(--s-3); font-size: clamp(30px, 6.2vw, 44px); }
+  .wi-meta { margin-top: var(--s-4); }
+  .wi-fig { margin-top: var(--s-6); }
+  .wi-num { font-size: clamp(56px, 15.5vw, 112px); }
+  .wi-go { display: flex; align-items: center; gap: 0.6em; min-height: 44px; margin-top: var(--s-3); }
+
+  .wi-more { padding-top: var(--s-7); }
+  .wi-table { margin-top: var(--s-5); border-top: var(--rule-w) solid var(--rule); }
+  .wi-tr { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: 0; padding: var(--s-5) 0; }
+  .wi-tr > * { grid-row: auto; grid-column: 1 / -1; }
+  .wi-tr .wi-no { grid-row: 1; grid-column: 1; padding-top: 6px; }
+  .wi-per { grid-row: 1; grid-column: 2; padding-top: 6px; }
+  .wi-st { grid-row: 1; grid-column: 3; padding: 0; }
+  .wi-rec { grid-row: 2; grid-column: 1 / -1; flex-direction: column; margin-top: var(--s-4); }
+  .wi-tr .wi-cap { margin: 0 0 6px; }
+  .wi-tr .wi-title { font-size: 24px; }
+  .wi-kf { grid-row: 3; grid-column: 1 / -1; margin-top: var(--s-4); }
+  .wi-tr .wi-ctx { display: none; }
+}
+@media (max-width: 599px) {
+  .wi-h { font-size: clamp(40px, 12.4vw, 60px); }
+}
+
+/* ================= about ================= */
+.ab-top { display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 1fr); column-gap: var(--s-8); align-items: end; margin-top: var(--s-6); }
+/* the photo: printed in ink on the field, hard edges, the right edge still unread */
+.ab-photo { margin: 0; }
+.ab-crop { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--yellow); isolation: isolate; }
+.ab-crop img { position: absolute; left: -44.12%; top: -15.29%; width: 188.24%; max-width: none; height: auto; filter: grayscale(1) contrast(1.28) brightness(1.06); mix-blend-mode: multiply; }
+.ab-crop picture img { clip-path: inset(0 35.8% 0 0); }
+.ab-crop .ab-coarse { image-rendering: pixelated; clip-path: inset(0 0 0 64.2%); }
+.ab-crop::after { content: ''; position: absolute; top: 0; bottom: 0; left: 76.6%; width: 1.5px; background: var(--ink); }
+.ab-photo figcaption { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); line-height: 1.4; }
+.ab-h { font: 700 clamp(40px, 5.6vw, 92px) / 0.94 var(--serif); letter-spacing: -0.032em; max-width: 11em; }
+.ab-lead { margin-top: var(--s-6); font-size: clamp(21px, 1.9vw, 27px); line-height: 1.36; max-width: 30em; }
+.ab-place { margin-top: var(--s-4); max-width: 34em; }
+
+/* the agents paragraph: a record on a paper slip, as under the stone */
+.ab-slip { margin-top: var(--s-8); padding: var(--s-5) var(--s-6) var(--s-6); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-7); align-items: start; }
+.ab-slip-head { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: var(--s-4); padding-bottom: var(--s-3); border-bottom: var(--rule-w-strong) solid var(--fg); margin-bottom: var(--s-6); }
+.ab-claim { font: 700 clamp(38px, 5vw, 80px) / 0.96 var(--serif); letter-spacing: -0.03em; }
+.ab-split { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.38; padding-top: 0.2em; }
+.ab-split mark { font-weight: 700; }
+.ab-fields { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); column-gap: var(--s-6); margin-top: var(--s-7); padding-top: var(--s-4); border-top: var(--rule-w) solid var(--rule); }
+.ab-fields dt { line-height: 1.5; }
+.ab-fields dd { margin: var(--s-3) 0 0; font-size: 15px; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.ab-fields .plate { font-size: 13px; padding: 7px 10px 6px; }
+
+/* experience and education: the hero's table again */
+.ab-ledger { margin-top: var(--s-8); --ab-cols: 96px 172px minmax(0, 1fr) minmax(0, 1.25fr); }
+.ab-lhead, .ab-row { display: grid; grid-template-columns: var(--ab-cols); column-gap: var(--s-5); }
+.ab-lhead { margin-top: var(--s-6); padding-bottom: var(--s-3); border-bottom: var(--rule-w) solid var(--rule); }
+.ab-rows { list-style: none; margin: 0; padding: 0; }
+.ab-row { align-items: start; padding: 18px 0 20px; border-bottom: var(--rule-w) solid var(--rule); }
+.ab-row:last-child { border-bottom: var(--rule-w-strong) solid var(--fg); }
+.ab-when { padding-top: 8px; line-height: 1.4; }
+.ab-what b { display: block; font: 700 25px / 1.12 var(--serif); letter-spacing: -0.016em; }
+.ab-what span { display: block; margin-top: 5px; font-size: var(--fs-small); line-height: 1.32; }
+.ab-note { font-size: var(--fs-small); line-height: 1.38; max-width: 34em; padding-top: 3px; }
+
+@media (max-width: 899px) {
+  .ab-top { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-6); }
+  .ab-photo { max-width: 340px; order: 2; }
+  .ab-slip { grid-template-columns: minmax(0, 1fr); margin-top: var(--s-7); padding: var(--s-4) var(--s-4) var(--s-5); margin-inline: calc(var(--s-2) * -1); }
+  .ab-slip-head { margin-bottom: var(--s-5); }
+  .ab-split { margin-top: var(--s-4); }
+  .ab-fields { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-4); margin-top: var(--s-6); }
+  .ab-fields dd { margin-top: var(--s-2); }
+  .ab-ledger { margin-top: var(--s-7); }
+  .ab-lhead { display: none; }
+  .ab-rows { margin-top: var(--s-5); border-top: var(--rule-w) solid var(--rule); }
+  .ab-row { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--s-3); column-gap: var(--s-3); padding: var(--s-5) 0; align-items: center; }
+  .ab-when { padding: 0; }
+  .ab-what, .ab-note { grid-column: 1 / -1; }
+  .ab-note:empty { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wi-go span { transition: none; }
+}

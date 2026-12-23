@@ -1,0 +1,92 @@
+---
+// A case study. The data picks the arrangement (headOf in components/case/read.ts); the bands below follow from it.
+import Base from '../../layouts/Base.astro'
+import '../../styles/case.css'
+import Head from '../../components/case/Head.astro'
+import Facts from '../../components/case/Facts.astro'
+import Metrics from '../../components/case/Metrics.astro'
+import Flow from '../../components/case/Flow.astro'
+import Comparison from '../../components/case/Comparison.astro'
+import { headOf, sectionsOf } from '../../components/case/read'
+import { pieces } from '../../components/pieces'
+import { allWork, workHref, type Work } from '../../lib/work'
+
+export async function getStaticPaths() {
+  const work = await allWork()
+  return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length], total: work.length } }))
+}
+interface Props { entry: Work; next: Work; total: number }
+const { entry, next, total } = Astro.props
+const d = entry.data
+const head = headOf(entry)
+const Piece = pieces[entry.id]
+const hasPiece = entry.id in pieces
+const navField = head === 'split' ? 'paper' : head === 'open' ? 'ink' : 'yellow'
+// the poster header already prints the first number
+const metrics = head === 'poster' ? d.metrics.slice(1) : d.metrics
+const metricsField = head === 'open' ? 'yellow' : head === 'wall' || head === 'split' ? 'ink' : 'paper'
+// consecutive sections of the same kind share a band
+const bands: { honest: boolean; items: ReturnType<typeof sectionsOf> }[] = []
+for (const s of sectionsOf(entry)) {
+  const last = bands.at(-1)
+  if (last?.honest === s.honest) last.items.push(s)
+  else bands.push({ honest: s.honest, items: [s] })
+}
+const nextField = bands.at(-1)!.honest ? 'paper' : 'yellow'
+---
+<Base title={d.title} description={d.summary} ogType="article" navField={navField}>
+  <article class={`case case-is-${head}`}>
+    <Head entry={entry} head={head} total={total} />
+
+    {metricsField !== 'paper' && metrics.length > 0 && (
+      <section class={`field-${metricsField} case-numbers`} aria-label="Measured results"><div class="wrap"><Metrics metrics={metrics} /></div></section>
+    )}
+
+    <section class="field-paper case-facts" aria-label="Facts">
+      <div class="wrap">
+        <Facts entry={entry} part={head === 'split' ? 'role' : undefined} />
+        {metricsField === 'paper' && metrics.length > 0 && <Metrics metrics={metrics} />}
+      </div>
+    </section>
+
+    {hasPiece && <section class="field-paper case-piece" aria-label="The system, shown"><div class="wrap"><Piece entry={entry} /></div></section>}
+
+    {!hasPiece && (
+      <section class={`${head === 'open' ? 'field-ink' : 'field-yellow'} case-pipe`}>
+        <div class="wrap"><h2 class="label label-mark">How it flows</h2><Flow flow={d.flow} /></div>
+      </section>
+    )}
+
+    {!hasPiece && d.comparison && <section class="field-paper case-piece" aria-label="Before and after"><div class="wrap"><Comparison comparison={d.comparison} /></div></section>}
+
+    {bands.map((b, i) => (
+      <section class:list={[b.honest ? 'field-yellow case-honest' : 'field-paper case-read', hasPiece && i === 0 && 'case-read-aside']}>
+        <div class="wrap">
+          <div class="case-secs">
+            {b.items.map((s) => (
+              <section class="case-sec">
+                <h2 set:html={s.title} />
+                <div class="prose" set:html={s.html} />
+              </section>
+            ))}
+          </div>
+          {hasPiece && i === 0 && (
+            <aside class="case-aside field-yellow field-flush" aria-label="How it flows">
+              <h2 class="label label-mark">How it flows</h2>
+              <Flow flow={d.flow} layout="ledger" />
+            </aside>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <nav class={`field-${nextField} case-next`} aria-label="More work">
+      <div class="wrap">
+        <p class="label label-mark">Next, case {String(next.data.order).padStart(2, '0')}</p>
+        <a class="case-next-a" href={workHref(next)}><span>{next.data.title}</span></a>
+        <p class="case-next-sum">{next.data.summary}</p>
+        <a class="case-btn" href="/#work">All {total} cases</a>
+      </div>
+    </nav>
+  </article>
+</Base>

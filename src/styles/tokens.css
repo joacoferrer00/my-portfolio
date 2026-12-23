@@ -1,0 +1,86 @@
+/* Design tokens, extracted from the Reading Stone hero. One source for every page.
+   Four colours, each with one job:
+   yellow  the field and the highlighter that marks evidence
+   ink     everything that has been read and can be trusted
+   paper   where sentences and classified records sit
+   red     the one answer that came back malformed (sparingly, never as body text on yellow)
+   tone    raw, unread text: one step off its field, loud in shape and quiet in contrast */
+:root {
+  /* colour */
+  --yellow: #ffd60a;
+  --ink: #14120b;
+  --paper: #fbf7ea;
+  --red: #b8281a;
+  --tone: #b48f00; /* raw text on yellow */
+  --tone-paper: #ddd5ba; /* raw text on paper */
+  --tone-ink: #3b3622; /* raw text on ink */
+
+  /* type families */
+  --serif: 'Redaction', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --raw: 'Redaction 100', 'Redaction', Georgia, serif;
+  --raw-70: 'Redaction 70', 'Redaction', Georgia, serif;
+  --raw-50: 'Redaction 50', 'Redaction', Georgia, serif;
+  --raw-35: 'Redaction 35', 'Redaction', Georgia, serif;
+  --raw-20: 'Redaction 20', 'Redaction', Georgia, serif;
+  --mono: 'Commit Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* type scale: size / line-height / tracking live together in base.css, sizes here */
+  --fs-display: clamp(44px, min(6.3vw, 10vh), 108px); /* the hero sentence */
+  --fs-h1: clamp(36px, 5vw, 76px); /* a case title */
+  --fs-h2: clamp(30px, 3.4vw, 50px);
+  --fs-h3: clamp(22px, 1.9vw, 28px);
+  --fs-figure: 30px; /* a measured number */
+  --fs-figure-lg: clamp(56px, 9.5vw, 137px); /* a number at poster size */
+  --fs-body: 19px; /* 17px at 599px and below */
+  --fs-small: 17px; /* captions, notes: the floor for running text */
+  --fs-label: 12.5px; /* mono caps */
+  --fs-plate: 11.5px; /* mono caps inside a plate. Nothing goes under 11px */
+  --lh-body: 1.5;
+  --lh-tight: 1.04;
+  --track-display: -0.028em;
+  --track-head: -0.02em;
+  --track-label: 0.06em;
+  --measure: 34em; /* longest line of running text */
+
+  /* space */
+  --pad: 40px; /* page gutter: 28px at 899px, 20px at 599px. Everything aligns to it */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 18px;
+  --s-5: 26px;
+  --s-6: 36px;
+  --s-7: 56px;
+  --s-8: 88px;
+  --band: clamp(64px, 12vh, 136px); /* vertical padding of a full-bleed band */
+  --wide: 1360px; /* widest content block, left aligned to the gutter like the hero */
+  --row-h: 46px; /* a ruled table row */
+
+  /* rules */
+  --rule-w: 1px;
+  --rule-w-strong: 1.5px;
+  --rule-ink: rgb(20 18 11 / 0.42); /* hairline on yellow or paper */
+  --rule-light: rgb(251 247 234 / 0.34); /* hairline on ink */
+
+  /* motion */
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.18s;
+  --t: 0.4s;
+
+  /* field-dependent: every .field-* band sets these, components read them */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --rule: var(--rule-ink);
+  --raw-tone: var(--tone-paper);
+  --plate-bg: var(--ink);
+  --plate-fg: var(--yellow);
+  --ev-bg: var(--yellow); /* evidence: highlighted on paper and ink, underlined on yellow */
+  --ev-fg: var(--ink);
+  --ev-line: transparent;
+}
+@media (max-width: 899px) {
+  :root { --pad: 28px; }
+}
+@media (max-width: 599px) {
+  :root { --pad: 20px; --fs-body: 17px; --row-h: 44px; --band: clamp(48px, 9vh, 88px); }
+}

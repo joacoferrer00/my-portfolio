@@ -1,0 +1,8 @@
+---
+// The measured numbers, value and condition exactly as written in the case file.
+interface Props { metrics: { value: string; label: string }[] }
+const { metrics } = Astro.props
+---
+<dl class:list={['case-metrics', metrics.length === 1 && 'case-metrics-one']}>
+  {metrics.map((m) => <div><dt>{m.value}</dt><dd>{m.label}</dd></div>)}
+</dl>
