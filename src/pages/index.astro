@@ -1,0 +1,168 @@
+---
+import { getImage } from 'astro:assets'
+import site from '../../content/site.json'
+import { batch, rawLine, statusLabel, tally } from '../data/records'
+import { OPEN_ROW } from '../lib/optics'
+import '../styles/fonts.css'
+import '../styles/hero.css'
+import headlineFont from '@fontsource/redaction/files/redaction-latin-700-normal.woff2?url'
+import posterWide from '../assets/stone-wide.png'
+import posterMid from '../assets/stone-mid.png'
+import posterTall from '../assets/stone-tall.png'
+
+// Numbers come from content/, with the condition they were measured under.
+const work = import.meta.glob<string>('../../content/work/*.md', { query: '?raw', import: 'default', eager: true })
+const frontmatter = (slug: string, key: string) => {
+  const src = Object.entries(work).find(([path]) => path.endsWith(`/${slug}.md`))![1]
+  const line = src.split('\n').find((l) => l.startsWith(`${key}:`))!
+  return JSON.parse(line.slice(key.length + 1))
+}
+const apiMetric = frontmatter('llm-classification-api', 'metrics')[0] as { value: string; label: string }
+const f1Metric = frontmatter('llm-vs-fine-tuned-classifier', 'metrics')[0] as { value: string; label: string }
+const f1Systems = frontmatter('llm-vs-fine-tuned-classifier', 'comparison') as { before: string; after: string }
+const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+const rows = batch.map((rec, i) => ({ rec, raw: rawLine(i), clean: i <= OPEN_ROW }))
+const open = batch[OPEN_ROW]
+const mark = (text: string, evidence?: string) => {
+  if (!evidence || !text.includes(evidence)) return [text, '', '']
+  const at = text.indexOf(evidence)
+  return [text.slice(0, at), evidence, text.slice(at + evidence.length)]
+}
+// The still is the canvas of frame 0, captured by .design/tools/reading-stone-poster.mjs: one per composition.
+const avif = (src: ImageMetadata, widths: number[]) => getImage({ src, format: 'avif', widths, quality: 62 })
+const wideAvif = await avif(posterWide, [868, 1100, 1736])
+const midAvif = await avif(posterMid, [731, 1100, 1462])
+const tallAvif = await avif(posterTall, [471, 942, 1413])
+const wideWebp = await getImage({ src: posterWide, format: 'webp', width: 868, quality: 80 })
+const midWebp = await getImage({ src: posterMid, format: 'webp', width: 731, quality: 80 })
+const tallWebp = await getImage({ src: posterTall, format: 'webp', width: 942, quality: 80 })
+const counts = { ok: 0, ne: 0 }
+batch.slice(0, OPEN_ROW + 1).forEach((r) => (r.status === 'ne' ? counts.ne++ : counts.ok++))
+const pad = (n: number) => String(n).padStart(2, '0')
+const sum = `${tally.total} in. ${tally.labelled} labelled, ${tally.flagged} flagged and kept, ${tally.retried} on the second try. None dropped.`
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.name}: {site.title}</title>
+  <meta name="description" content={site.description} />
+  <meta name="theme-color" content="#FFD60A" />
+  <link rel="icon" href="data:," />
+  <link rel="preload" as="font" type="font/woff2" href={headlineFont} crossorigin />
+</head>
+<body>
+  <main>
+    <section class="hero" id="hero" style={`--rows:${batch.length + 1};--open:${OPEN_ROW}`}>
+      {/* The wall is texture: a raw export nobody is meant to read. The record under the stone is available as text below. */}
+      <div class="wall" id="wall" aria-hidden="true">
+        {rows.map(({ rec, raw, clean }, i) => {
+          const [a, b, c] = mark(rec.text, rec.evidence)
+          return (
+            <div class:list={['row', { 'is-clean': clean }]} data-i={i} data-status={rec.status}>
+              <span class="raw" style={`--shift:${raw.shift}`}>{raw.text}</span>
+              <span class="clean">
+                <span class:list={['st', rec.status]}><b>{statusLabel[rec.status]}</b>{rec.status === 'retry' && <i>2nd try</i>}</span>
+                <span class="tp">{rec.topic ?? rec.why}</span>
+                <span class="sn">{rec.sentiment ?? ''}</span>
+                <span class="tx">{a}{b && <u>{b}</u>}{c}</span>
+              </span>
+            </div>
+          )
+        })}
+        {/* the last line of the table: what the batch adds up to */}
+        <div class="row sum" data-i={batch.length} data-status="sum">
+          <span class="raw"></span>
+          <span class="clean"><span class="st sum"><b>End</b></span><span class="tl">{sum}</span><span class="tl-s">{tally.total} of {tally.total} read</span></span>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="wall-head" id="wall-head" aria-hidden="true"><span>Status</span><span class="wh-tp">Topic</span><span class="wh-sn">Sentiment</span><span class="wh-tx">Comment, as written</span><span class="wh-count">Demo batch, read <b class="js-read">{pad(OPEN_ROW + 1)}</b> of {tally.total}</span></div>
+        <header class="top">
+          <a class="name" href="/">{site.name}</a>
+          <nav aria-label="Sections"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+        </header>
+
+        <div class="slip" id="slip">
+          <p class="title">{site.title}</p>
+          <h1>{site.hero.headline}</h1>
+          <p class="lead">{site.hero.lead}</p>
+          <dl class="proof">
+            <div><dt>{apiMetric.value}</dt><dd>{sentence(apiMetric.label)}. <span class="px">Each item comes back as ok, not eligible or failed.</span></dd></div>
+            <div><dt>{f1Metric.value}</dt><dd>{sentence(f1Metric.label)}. <span class="px">{f1Systems.before} to {f1Systems.after}, reference labels from a second LLM acting as judge.</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="lens" id="lens" data-model="/models/dome.glb" data-light="/optics/light-ratio.webp">
+          <picture class="lens-poster">
+            <source media="(max-width: 599px)" type="image/avif" srcset={tallAvif.srcSet.attribute} sizes="121vw" />
+            <source media="(max-width: 899px)" type="image/avif" srcset={midAvif.srcSet.attribute} sizes="96vw" />
+            <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes="60vw" />
+            <source media="(max-width: 599px)" type="image/webp" srcset={tallWebp.src} />
+            <source media="(max-width: 899px)" type="image/webp" srcset={midWebp.src} />
+            <img src={wideWebp.src} alt="" width={posterWide.width} height={posterWide.height} fetchpriority="high" decoding="async" />
+          </picture>
+        </div>
+        <button class="handle" id="handle" type="button" aria-label="Drag the stone" aria-describedby="handle-help">
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1l2.6 3H9v3h3V5.4L15 8l-3 2.6V9H9v3h1.6L8 15l-2.6-3H7V9H4v1.6L1 8l3-2.6V7h3V4H5.4z" fill="currentColor"/></svg>
+          <span class="h-long">Drag the stone</span><span class="h-short" aria-hidden="true">Drag</span>
+        </button>
+        <p class="sr-only" id="handle-help">Moves a reading stone over a demo batch of invented customer comments. Arrow keys work too: up and down change the comment, left and right slide along the line.</p>
+
+        <div class="foot" id="foot" aria-hidden="true"></div>
+        <p class="readout" id="readout">
+          <span class="ro-n"><b id="ro-read">{pad(OPEN_ROW + 1)}</b><i>/{tally.total}</i></span>
+          <span class="ro-t">
+            <span class="ro-k">Demo batch, invented comments read</span>
+            <span class="ro-s">ok <b id="ro-ok">{pad(counts.ok)}</b><em>not eligible <b id="ro-ne">{pad(counts.ne)}</b></em><em>retried <b id="ro-retry">00</b></em></span>
+          </span>
+        </p>
+
+        {/* What the stone shows, as text: updated when it moves. */}
+        <div class="sr-only" id="record" aria-live="polite">
+          Comment {open.id}, {open.lang}: “{open.text}” Topic: {open.topic}. Sentiment: {open.sentiment}. Evidence: “{open.evidence}”. Status: ok.
+        </div>
+      </div>
+    </section>
+
+    <section class="stub" id="work">
+      <p class="stub-k">Next on the page</p>
+      <h2>Selected work, with the numbers and how they were measured.</h2>
+      <p>This prototype stops at the hero. The case studies, the role split and the limits of each project come after this point.</p>
+    </section>
+  </main>
+
+  <script>
+    // The page is complete without this: the stone is a still, the wall is typeset and the sentence is on screen.
+    // The live stone is an upgrade, fetched after load on idle, or sooner if the visitor reaches for it.
+    const lens = document.getElementById('lens')!
+    const q = new URLSearchParams(location.search)
+    const conn = (navigator as any).connection
+    const skip = () =>
+      q.has('poster') || matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData || /2g/.test(conn?.effectiveType ?? '') ||
+      !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !q.has('soft') })
+    let started = false
+    const boot = async () => {
+      if (started) return
+      started = true
+      wake.forEach((e) => removeEventListener(e, boot))
+      if (skip()) return void (document.documentElement.dataset.stone = 'still')
+      try {
+        const { mount } = await import('../lib/stone')
+        await mount()
+        document.documentElement.dataset.stone = 'live'
+      } catch (e) {
+        document.documentElement.dataset.stone = 'still'
+        console.warn('reading stone stays a still', e)
+      }
+    }
+    const wake = ['pointerdown', 'keydown', 'touchstart', 'wheel']
+    wake.forEach((e) => addEventListener(e, boot, { passive: true, once: true }))
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 2500 }) : setTimeout(boot, 400))
+    document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+    void lens
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* Self-hosted through Fontsource, all SIL OFL 1.1. Latin subset only.
+   Redaction is the idea in type: grade 100 for the raw export, the plain cut once a comment has been read. */
+@import '@fontsource/redaction/latin-400.css';
+@import '@fontsource/redaction/latin-400-italic.css';
+@import '@fontsource/redaction/latin-700.css';
+@import '@fontsource/redaction-100/latin-400.css';
+
+/* Commit Mono, cut to Latin-1 and a few marks by scripts/fonts.mjs (11 kB a weight, down from 47). */
+@font-face { font-family: 'Commit Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/commit-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'Commit Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/commit-mono-700.woff2') format('woff2'); }
