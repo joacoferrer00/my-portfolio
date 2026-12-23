@@ -1,0 +1,52 @@
+{
+  "name": "Joaquin Ferrer",
+  "title": "Analytics Engineer, Data + LLM systems in production",
+  "description": "Analytics engineer building data pipelines, LLM classification services and reporting platforms that run in production.",
+  "url": "https://joaquin-ferrer-portfolio.vercel.app",
+  "photo": "joaquin.png",
+  "hero": {
+    "headline": "I build data and LLM systems that run in production.",
+    "lead": "I'm Joaquin Ferrer, an analytics engineer. My work covers the pipelines, the models that classify text, and the reports people make decisions with. Most of it is for global automotive brands."
+  },
+  "links": {
+    "email": "joacoferrer00@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/joaqu%C3%ADnferrer/",
+    "github": "https://github.com/joacoferrer00",
+    "resume": "https://drive.google.com/file/d/1iH_FYZtkNhHINkNI65pICpwkOV25cLqi/view",
+    "mesura": "https://mesura.consulting"
+  },
+  "about": [
+    "I'm an industrial engineer who started in procurement, entering invoices and tracking due dates by hand. Automating that job is how I got into data.",
+    "I work with coding agents every day. They write much of the code. I set the architecture, define what correct means and build the checks that prove it, such as parity tests, evaluation sets and alerts.",
+    "I'm from Córdoba, Argentina, and hold Italian citizenship. I work remotely in English and Spanish."
+  ],
+  "experience": [
+    {
+      "when": "Dec 2025 to now",
+      "what": "Analytics Engineer, Data + AI",
+      "where": "BiMetriks",
+      "note": "Customer-experience analytics for global automotive brands. Text classification, data pipelines and the reporting platform."
+    },
+    {
+      "when": "May 2026 to now",
+      "what": "Co-founder, Data + AI (part-time)",
+      "where": "Mesura Consulting",
+      "note": "A four-partner AI solutions consultancy with paying clients. I own data and AI delivery, scoping and proposals."
+    },
+    {
+      "when": "2025",
+      "what": "Commercial Data Analyst",
+      "where": "Vulcano",
+      "note": "Management dashboards and automated ETL. 70% less manual reporting time."
+    },
+    {
+      "when": "2024 to 2025",
+      "what": "Procurement Analyst",
+      "where": "Kazaró",
+      "note": "Did by hand the work I now automate, then moved it to Power BI and relational databases. 66% less processing time."
+    }
+  ],
+  "education": [
+    { "when": "2019 to 2025", "what": "BSc in Industrial Engineering", "where": "UTN Córdoba" }
+  ]
+}

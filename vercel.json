@@ -1,1 +1,1 @@
-{ "framework": "astro", "buildCommand": "npm run check:content && npm run build", "outputDirectory": "dist" }
+{ "framework": null, "buildCommand": "node scripts/check-content.mjs", "outputDirectory": "content" }

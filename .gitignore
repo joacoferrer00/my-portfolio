@@ -32,3 +32,6 @@ dist-ssr
 notion_portfolio/
 
 .astro
+
+# Design research, captures and hero prototypes (scratch)
+.design/
