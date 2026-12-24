@@ -71,8 +71,8 @@ const PULLS: Record<string, Record<string, { value: string; label: string }>> = 
     Decisions: { value: 'Two to three minutes', label: 'per run, at low volume. A CI job was enough: no queue and no server yet.' },
   },
   headwind: {
-    'What I found': { value: 'About 0.30', label: 'correlation between the two scores across 20 airports. With so few points that is inconclusive.' },
-    Decisions: { value: '13M', label: 'rows left of 117M before the weather join, keeping only flights that touch a hub.' },
+    'What I found': { value: '45,980', label: 'bad-weather arrivals behind the main gap, compared with 516,968 in clear weather.' },
+    Decisions: { value: '117M', label: 'source rows handled on one machine with DuckDB and Parquet.' },
   },
 }
 export function pullOf(entry: Work, title: string, sectionText: string): Pull | undefined {

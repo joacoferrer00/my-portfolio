@@ -1,31 +1,53 @@
 ---
-title: "Headwind: European flights and weather"
-summary: "A public dbt and BigQuery project that joins four years of European flights with hourly weather at 20 airports."
+title: "Headwind: landing in bad weather, in minutes"
+summary: "Flights landing in bad weather at a busy European hub spent 2.8 more minutes in the air than the same route in clear weather that month. I rebuilt the project so that every number behind that sentence can be checked."
 order: 11
 context: "Personal project, public code"
-period: "May to Jun 2026"
-role: "Solo"
-status: "Finished. The cloud project is switched off to avoid cost, and the dashboard stays online."
-stack: ["dbt", "BigQuery", "Python", "SQL", "Evidence", "GitHub Actions"]
-metrics: [{"value": "117M rows", "label": "of public flight data processed"}, {"value": "120 dbt tests", "label": "117 passed and 3 warned by design at the last run"}]
-flow: [{"label": "Public flight and weather data", "kind": "existing"}, {"label": "Parquet in cloud storage", "kind": "built"}, {"label": "BigQuery raw tables", "kind": "built"}, {"label": "dbt staging and dimensions", "kind": "built"}, {"label": "Flights joined to weather by hour", "kind": "built"}, {"label": "Marts and dashboard", "kind": "built"}]
-links: [{"label": "Code on GitHub", "href": "https://github.com/joacoferrer00/headwind"}, {"label": "Dashboard", "href": "https://joacoferrer00.github.io/headwind/"}]
+period: "May to Dec 2026"
+role: "I designed, directed and verified it. Coding agents wrote the code."
+status: "Finished. The code and the results are public."
+stack: ["Python", "DuckDB", "Parquet", "dbt", "SQL", "NumPy", "SciPy", "GitHub Actions"]
+metrics: [{"value": "2.8 minutes", "label": "more in the air when landing in bad weather in a busy month, against the same route in clear weather (95% CI 2.4 to 3.3)"}, {"value": "67 gaps", "label": "recalculated in separate SQL, all matching the published values"}]
+flow: [{"label": "Public flight, traffic and weather data", "kind": "existing"}, {"label": "Typed ingest with checksums", "kind": "built"}, {"label": "Parquet files, read by DuckDB", "kind": "built"}, {"label": "dbt marts with contracts", "kind": "built"}, {"label": "Estimates and intervals in Python", "kind": "built"}, {"label": "Static results site", "kind": "built"}]
+links: [{"label": "Results", "href": "https://joacoferrer00.github.io/headwind/"}, {"label": "Code on GitHub", "href": "https://github.com/joacoferrer00/headwind"}]
 ---
-
-## The question
-
-Are the airports that cope best with bad weather also the ones that recovered best from the 2020 traffic collapse?
 
 ## What I found
 
-The correlation between the two scores is about 0.30 across 20 airports. With so few points that is inconclusive: it fits no relationship as well as a moderate one.
+In busy months, flights landing in bad weather spent 2.8 more minutes in the air than the same route in clear weather that month (95% CI 2.4 to 3.3). That compares 45,980 bad-weather arrivals with 516,968 in clear weather, from 2019 to 2022. Four alternative definitions give between 2.2 and 3.2 minutes.
+
+Bad weather means a thunderstorm at the airport or visibility under 1,500 m. A busy month had at least 80% of the traffic of the same month of 2019.
+
+On routes flown in both periods, the gap was 2.8 minutes in busy months and 1.2 in months under half of normal traffic (difference 1.5, 95% CI 0.9 to 2.1). The quiet months fall in the pandemic, and the checks I added cannot separate a traffic effect from that period.
+
+## The question
+
+How many more minutes do flights spend in the air when they land in bad weather at one of Europe's 20 busiest airports, against the same route in clear weather that month?
+
+The first version asked whether airports that handle bad weather well also recovered better after 2020. Twenty airports carry little power to answer that, so I rebuilt the project around a question the same data can answer.
+
+## Why I trust the numbers
+
+- **Contracts and reconciliation.** dbt enforces column names and types on the marts, and tests follow the row counts from the source files to the flights analysed.
+- **Seeded defects.** Eight rules are broken on purpose, one at a time, each paired in advance with the test that has to fail. All eight were caught.
+- **A second calculation.** One SQL query that shares no code with the Python estimator returns the same value for 67 published gaps. It covers the estimates; the intervals are tested on synthetic data.
+- **The plan came first.** Definitions and decision rules were committed and tagged before the flight results were computed, on the same day.
+- **CI from a clean clone.** It runs the full pipeline on synthetic data with known answers, then rebuilds the results that come from official data and compares them with the published ones.
 
 ## Decisions
 
-- **Partitioned and clustered tables, with a cap on bytes billed**, because BigQuery charges by data scanned.
-- **Filter before joining.** Keeping only flights that touch a hub cut 117M rows to 13M before the weather join.
-- **Known gaps show up as warnings**, such as callsigns that match no airline.
+- **Compare inside the route.** Flights are matched on route, month and time of day. The weather score of the first version mostly followed the length of the flights.
+- **Official counts for traffic levels.** Crowdsourced counts grow with receiver coverage: in 2022 they would have put 7 of the 20 airports above their 2019 level. Official counts put all 20 between 62% and 92% of their baseline.
+- **One machine, no warehouse.** DuckDB and Parquet handle 117M source rows locally, with no hosted service to keep alive.
+- **Flight rows stay local.** Their terms forbid redistribution, so the repository publishes aggregates, and anyone can download the source files and run the full version.
 
-## What I would change
+## Limits
 
-Weather impact is measured through average flight duration, and the mix of routes changes with the season. Comparing the same route in the same month, in clear and bad weather, would be a fairer test. The route and airline rankings share that weakness, so I would rebuild them before relying on them.
+- These are gaps between groups of flights. Upper winds, weather at the origin and traffic mix are only partly controlled.
+- Cancelled, diverted and ground-held flights are invisible in this data.
+- Weather is read at the actual landing hour, which a delay can shift. Comparing whole days instead gives 1.2 minutes (95% CI 0.9 to 1.5), and that version also counts the clear hours of bad days.
+- The intervals treat weeks as independent. With calendar months as the unit, the main one widens to 2.2 to 3.4.
+
+## How it was built
+
+Coding agents wrote the code. My part was the question, the analysis plan, the acceptance criteria and the controls above, which let me trust code I did not type.
