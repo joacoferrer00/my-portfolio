@@ -97,7 +97,7 @@ const nextLine = (i: number) =>
           <dl class="proof">
             {/* two systems, two kinds of number: each caption opens with the system and says what the figure counts */}
             <div><dt>{f1Metric.value}</dt><dd><b>Pipeline classifier.</b> {sentence(f1Metric.label)}. {f1Systems.before} to {f1Systems.after}, reference labels from an LLM judge.</dd></div>
-            <div><dt>{apiMetric.value}</dt><dd><b>Classification API.</b> {sentence(apiMetric.label)}: no valid answer. Label quality is not evaluated yet.</dd></div>
+            <div><dt>{apiMetric.value}</dt><dd><b>Classification API.</b> {sentence(apiMetric.label)}: no valid answer.</dd></div>
           </dl>
         </div>
 
