@@ -35,7 +35,7 @@ const wall = [
 ]
 
 // From the case body: on the 717 comments where the systems disagreed, the LLM was closer on 486, the old model on 88.
-// The third segment is the remainder of those two counts (717 - 486 - 88). The case file does not describe them, so the label stays neutral.
+// The third segment is the remainder of those two counts (717 - 486 - 88): the case file calls them ties.
 const DIS = { total: 717, llm: 486, old: 88 }
 const rest = DIS.total - DIS.llm - DIS.old
 // Scores are printed exactly as the case file writes them (0.6, 0.81): no decimals are added.
@@ -139,7 +139,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
       <dl class="a-ll-dis-k">
         <div><dt><i class="a-ll-sw a-ll-sw-llm" aria-hidden="true"></i>{DIS.llm}</dt><dd class="small">the LLM</dd></div>
         <div><dt><i class="a-ll-sw a-ll-sw-old" aria-hidden="true"></i>{DIS.old}</dt><dd class="small">the old model</dd></div>
-        <div><dt><i class="a-ll-sw a-ll-sw-rest" aria-hidden="true"></i>{rest}</dt><dd class="small">the rest</dd></div>
+        <div><dt><i class="a-ll-sw a-ll-sw-rest" aria-hidden="true"></i>{rest}</dt><dd class="small">tied</dd></div>
       </dl>
       <p class="small a-ll-lenient">The gain also holds under a lenient score that groups neighbouring labels: 0.48 to 0.78.</p>
     </div>

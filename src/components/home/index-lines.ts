@@ -64,7 +64,7 @@ const lines: Record<string, Line> = {
     problem: "The team couldn't see how fast its pages loaded, or whether report downloads were slow or failing.",
     metric: 0,
     plate: 'Deployed',
-    live: true,
+    live: false,
   },
   'review-insights': {
     problem: 'A local business can have hundreds of reviews and no quick way to see which topics hurt it.',

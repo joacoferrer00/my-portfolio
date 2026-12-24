@@ -5,10 +5,10 @@ order: 1
 featured: true
 context: "Customer-experience analytics for global automotive brands"
 period: "Oct 2026 to now"
-role: "I started the project and built the pilot, the parity tool, the first shared component kit and six of the migrated reports, pipelines included. Four teammates built most of the other reports."
+role: "Main contributor. I started the project, set the migration approach, wrote the playbook and trained the team on it. I built the pilot, the parity tool, the first shared component kit and six reports, the pilot among them, pipelines included. Four teammates built most of the other reports."
 status: "In progress. Reports ship as they reach parity."
 stack: ["Next.js", "TypeScript", "PostgreSQL", "dbt", "Prefect", "DAX"]
-metrics: [{"value": "6 reports", "label": "migrated by me, from source ingestion to page"}, {"value": "7 of 7", "label": "pilot pages with an automated parity check"}]
+metrics: [{"value": "6 reports", "label": "migrated by me, from source ingestion to page"}, {"value": "7 of 7", "label": "pilot pages with a scripted parity check, run by hand"}]
 flow: [{"label": "Source databases", "kind": "existing"}, {"label": "Scheduled ingestion", "kind": "built"}, {"label": "dbt models, tested row by row", "kind": "built"}, {"label": "One SQL function per DAX measure", "kind": "built"}, {"label": "Web report", "kind": "built"}, {"label": "Parity check against Power BI", "kind": "built"}]
 confidential: true
 ---

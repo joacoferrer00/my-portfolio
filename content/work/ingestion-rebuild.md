@@ -25,3 +25,7 @@ I froze the original notebook code as a reference and ran both versions on the s
 - **Fail loudly.** The old notebook printed an error and still finished green. Now any bad response stops the job.
 - **Stale data can't pass as fresh.** The job writes a marker once every month has loaded, and the downstream pipeline checks it before running.
 - **Reload everything.** Records change after the fact, and a full reload took about 25 minutes. It grows each month, so it will need a cut-off.
+
+## Limits
+
+The equivalence check covers the files the job writes. The reports built on them sit outside this work. The job runs on plain cron with no alerting of its own.

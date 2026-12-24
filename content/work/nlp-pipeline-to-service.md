@@ -8,7 +8,7 @@ period: "Feb to Dec 2026"
 role: "Main contributor, with about 73% of the commits. A teammate built the original pipeline, including its models, translation and text cleaning."
 status: "In production, running daily"
 stack: ["Python", "FastAPI", "ONNX Runtime", "Elasticsearch", "PostgreSQL", "Docker", "pytest"]
-metrics: [{"value": "58 of 58", "label": "daily runs completed in the two months after launch"}, {"value": "99.8%", "label": "of 155,000 missing comments recovered in a backfill"}]
+metrics: [{"value": "58 of 58", "label": "daily runs completed in a two-month log audit"}, {"value": "99.8%", "label": "of 155,000 missing comments recovered in a backfill"}]
 flow: [{"label": "Survey comments in many languages", "kind": "existing"}, {"label": "Job queue and API", "kind": "built"}, {"label": "Add late arrivals from the last 20 days", "kind": "built"}, {"label": "Translate, clean and classify", "kind": "existing"}, {"label": "Audit source against destination", "kind": "built"}, {"label": "Client reports", "kind": "existing"}]
 confidential: true
 ---

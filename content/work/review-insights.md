@@ -7,7 +7,7 @@ period: "Apr to Nov 2026"
 role: "Author of the pipeline, with 87% of the commits. A partner built the website that hosts the form."
 status: "Live demo tool"
 stack: ["Python", "Gemini", "Pydantic", "pandas", "Playwright", "GitHub Actions"]
-metrics: [{"value": "4,900 reviews", "label": "processed across 38 businesses"}, {"value": "3 of 2,944", "label": "text reviews ended without a valid classification"}]
+metrics: [{"value": "4,900 reviews", "label": "collected across 38 businesses; 2,944 reviews have text"}, {"value": "3 of 2,944", "label": "text reviews ended without a valid classification"}]
 flow: [{"label": "Form with a business and competitors", "kind": "built"}, {"label": "Fetch public reviews", "kind": "built"}, {"label": "LLM labels topic, sentiment and urgency", "kind": "built"}, {"label": "Python counts and ranks", "kind": "built"}, {"label": "LLM writes recommendations", "kind": "built"}, {"label": "PDF by email", "kind": "built"}]
 links: [{"label": "Try the tool", "href": "https://mesura.consulting/herramientas/review-insights"}]
 ---

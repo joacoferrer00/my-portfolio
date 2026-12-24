@@ -1,6 +1,6 @@
 ---
 title: "Replacing a fine-tuned classifier with an LLM"
-summary: "Customer comments were labelled by a self-trained model that struggled with fine-grained topics. I built the LLM replacement and the evaluation that showed how much better it was."
+summary: "Customer comments were labelled by an in-house fine-tuned model that struggled with fine-grained topics. I built the LLM replacement and the evaluation that showed how much better it was."
 order: 2
 featured: true
 context: "Customer-experience analytics for global automotive brands"
@@ -26,7 +26,7 @@ The fine-tuned model was weak on detailed topics, and every change to the label 
 
 ## Why I trust the gap
 
-The gain holds under a lenient score that groups neighbouring labels (0.48 to 0.78). On the 717 comments where the systems disagreed, the LLM was closer to the reference on 486 and the old model on 88.
+The gain holds under a lenient score that groups neighbouring labels (0.48 to 0.78). On the 717 comments where the systems disagreed, the LLM was closer to the reference on 486, the old model on 88, and 143 were ties.
 
 The weak point is the reference itself: an LLM judge labelled it, and a human review of a sample is still open.
 

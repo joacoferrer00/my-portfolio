@@ -38,8 +38,8 @@ https://mesura.consulting, so nothing here sells consulting.
 
 ## Design
 
-The site is being rebuilt from zero on the `redesign` branch. The previous design was rejected by the owner (flat,
-unreadable, no point of view): it is not a reference, do not recover it from git history.
+The redesign has shipped. The design before it was rejected by the owner (flat, unreadable, no point of view): it is
+not a reference, do not recover it from git history.
 
 The bar:
 

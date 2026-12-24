@@ -1,6 +1,6 @@
 ---
 title: "A reusable LLM classification API"
-summary: "Send text and a taxonomy, get back language, translation, topics, sentiment and the quote that supports them. One service that any pipeline can call."
+summary: "Send text and the name of a taxonomy, get back language, translation, topics, sentiment and the quote that supports them. One service that any pipeline can call."
 order: 3
 featured: true
 context: "Customer-experience analytics for global automotive brands"
@@ -8,7 +8,7 @@ period: "Sep 2026 to now"
 role: "I built the classification engine, the model layer, the endpoints and the logging: about 86% of the code. A teammate set up the project and wrote the first proposal, and another built the deploy pipeline."
 status: "In production, called by scheduled pipelines since November 2026"
 stack: ["Python", "FastAPI", "Pydantic", "PostgreSQL", "Azure OpenAI", "Docker", "pytest"]
-metrics: [{"value": "0 of 1,000", "label": "items failed in the largest test batch"}, {"value": "187 tests", "label": "that run without calling a real model"}]
+metrics: [{"value": "0 of 1,000", "label": "items failed in the largest test batch"}, {"value": "287 tests", "label": "that run without calling a real model"}]
 flow: [{"label": "Any pipeline sends text", "kind": "existing"}, {"label": "Read the current taxonomy", "kind": "built"}, {"label": "Filter unusable text", "kind": "built"}, {"label": "Classify in parallel chunks", "kind": "built"}, {"label": "Split and retry bad answers", "kind": "built"}, {"label": "Return a status per item", "kind": "built"}]
 confidential: true
 ---
