@@ -79,7 +79,7 @@ const lines: Record<string, Line> = {
     live: false,
   },
   headwind: {
-    problem: 'Are the airports that cope best with bad weather also the ones that recovered best from the 2020 traffic collapse?',
+    problem: "How many more minutes do flights spend in the air when they land in bad weather at one of Europe's 20 busiest airports?",
     metric: 0,
     plate: 'Finished',
     live: false,
